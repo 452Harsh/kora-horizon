@@ -1,0 +1,12 @@
+{
+  "name": "kora-horizon",
+  "private": true,
+  "scripts": {
+    "dev": "shopify theme dev --store kora-matcha-studio.myshopify.com",
+    "check": "shopify theme check",
+    "shopify": "shopify"
+  },
+  "devDependencies": {
+    "@shopify/cli": "5.2.8"
+  }
+}
