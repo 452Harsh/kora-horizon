@@ -1,0 +1,19 @@
+<section class="kr kr-stack">
+  <h1>{{ page.title | escape }}</h1>
+  {% case section.settings.source %}
+    {% when 'privacy' %}{% assign policy = shop.privacy_policy %}
+    {% when 'refund' %}{% assign policy = shop.refund_policy %}
+    {% when 'terms' %}{% assign policy = shop.terms_of_service %}
+    {% when 'shipping' %}{% assign policy = shop.shipping_policy %}
+  {% endcase %}
+  <div class="rte" style="max-width:72ch">
+    {{ policy.body | default: page.content }}
+  </div>
+  {% if page.content == blank and policy.body == blank %}
+    <p>This demonstration page is awaiting approved content.</p>
+  {% endif %}
+  {% if pages.contact != blank %}<a href="{{ pages.contact.url }}">Contact us ↗</a>{% endif %}
+</section>
+{% schema %}
+{"name":"KŌRA information","settings":[{"type":"select","id":"source","label":"Content source","default":"page","options":[{"value":"page","label":"Page"},{"value":"privacy","label":"Privacy policy"},{"value":"refund","label":"Refund policy"},{"value":"shipping","label":"Shipping policy"},{"value":"terms","label":"Terms of service"}]}]}
+{% endschema %}

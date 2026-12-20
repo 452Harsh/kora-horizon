@@ -1,6 +1,6 @@
 {% if cart != empty %}
   <div class="kr kr-small kr-stack">
-    {% if settings.kora_uk_shipping and localization.country.iso_code == 'GB' and cart.currency.iso_code == 'GBP' and cart.requires_shipping %}
+    {% if settings.kora_uk_shipping and settings.kora_threshold > 0 and localization.country.iso_code == 'GB' and cart.currency.iso_code == 'GBP' and cart.requires_shipping %}
       {% assign threshold = settings.kora_threshold | times: 100 %}
       {% assign remaining = threshold | minus: cart.total_price %}
       {% if remaining > 0 %}

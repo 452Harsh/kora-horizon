@@ -2,6 +2,12 @@ import { CartLinesUpdateEvent } from '@shopify/events';
 
 const base = window.Shopify.routes.root;
 const list = (root, selector) => Array.from(root.querySelectorAll(selector));
+function record(name) {
+  const shop = window.Shopify;
+  if (shop.customerPrivacy?.analyticsProcessingAllowed?.() === true) {
+    shop.analytics?.publish?.(name, {})?.catch?.(()=>{});
+  }
+}
 const storageKey = 'kora.saved';
 function saved(key = storageKey) {
   try {
@@ -28,7 +34,7 @@ async function add(button, ids) {
     added = true;
     const cart = await (await fetch(base+'cart.js')).json();
     const deferred = CartLinesUpdateEvent.createPromise();
-    button.closest('dialog')?.close();
+    button.closest('dialog#kr-preview')?.close();
     button.dispatchEvent(new CartLinesUpdateEvent({
       action:'add',context:'product',promise:deferred.promise,
       lines:ids.map(merchandiseId => ({merchandiseId,quantity:1}))
@@ -38,6 +44,7 @@ async function add(button, ids) {
       detail:{items:cart.items,source:'product-form-component',sourceId:'kora',itemCount:ids.length,sections:result.sections,didError:false}
     });
     status.textContent = 'Added to your bag.';
+    if(ids.length > 1) record('kora_bundle_added');
   } catch(error) {
     status.textContent = added ? 'Added. Reload your bag to see changes.' : error.message;
     const link = document.createElement('a');
@@ -104,8 +111,18 @@ class MatchaFinder extends HTMLElement {
       result.hidden=index!==panels.length;
       if(!result.hidden){
         const products=list(result,'[data-profile]');
-        const score=el=>answers[0]==="in-bakes" && el.dataset.profile.includes("in-bakes") ? 20 : answers.reduce((sum,a,i)=>sum+(el.dataset.profile.split(' ').includes(a)?[4,5,1,2][i]:0),0);
+        const prices = products.map(product => Number(product.dataset.price)).sort((a,b)=>a-b);
+        const score = product => {
+          const tags = product.dataset.profile.split(' ');
+          if(answers[0] === 'in-bakes' && tags.includes('in-bakes')) return 20;
+          const preference = answers.slice(0,4).reduce((sum,answer,i)=>
+            sum + (tags.includes(answer) ? [4,5,1,2][i] : 0),0);
+          const rank = prices.indexOf(Number(product.dataset.price));
+          return preference - (answers[4] === 'value' ? rank : 0);
+        };
+        result.querySelector('h3').textContent = products.length ? 'Your match' : 'Explore the full collection';
         products.sort((a,b)=>score(b)-score(a));
+        record('kora_quiz_completed');
         products.forEach((el,i)=>el.hidden=i!==0);
       }
       (panels[index] || result).querySelector('h3').focus();
@@ -217,3 +234,11 @@ initialise(document);
 document.addEventListener('shopify:section:load',e=>initialise(e.target));
 document.addEventListener('shopify:section:unload',e=>list(e.target,'.kr-marquee').forEach(el=>motion.unobserve(el)));
 window.addEventListener('storage',hearts);
+
+document.addEventListener('submit',event=>{
+  if(!event.target.matches('.email-signup__form'))return;
+  const button = event.target.querySelector('button[type="submit"]');
+  if(!button)return;
+  button.setAttribute('aria-busy','true');
+  window.setTimeout(()=>button.removeAttribute('aria-busy'),8000);
+});

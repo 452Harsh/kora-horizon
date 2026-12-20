@@ -4,7 +4,7 @@
 {% enddoc %}
 {% if item.available == false %}
   <span>Sold out</span>
-{% elsif item.has_only_default_variant and item.selling_plan_groups.size == 0 and item.selected_or_first_available_variant.quantity_rule.min == 1 %}
+{% elsif item.variants.size == 1 and item.selling_plan_groups.size == 0 and item.selected_or_first_available_variant.quantity_rule.min == 1 %}
   <button class="kr-btn" type="button" data-buy="{{ item.selected_or_first_available_variant.id }}">Add to bag · {{ item.price | money }}</button>
   <span role="status"></span>
 {% else %}

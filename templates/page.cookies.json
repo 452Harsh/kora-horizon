@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "kora-policy",
+      "settings": {
+        "source": "page"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

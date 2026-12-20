@@ -52,6 +52,7 @@
       </div>
     </section>
   {% when 'article' %}
+    {% render 'kora-recipe-schema', post: article %}
     {% assign recipe = article.metafields.custom %}
     {% if recipe.ingredients != blank or recipe.steps != blank %}
       <div class="kr kr-stack">

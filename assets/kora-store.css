@@ -125,3 +125,13 @@ local-products .kr-description{display:none}
 @media(prefers-reduced-motion:reduce){
  .kr *, .kora-shop *, .kora-best * {transition:none!important;animation:none!important}
 }
+.email-signup__button[aria-busy=true]{opacity:.6;cursor:progress}
+#KoraCountry :is(select,button){border-radius:32px;padding:10px 16px;max-width:100%;background:var(--kora-cream);color:var(--kora-forest);border:0}
+#KoraCountry{align-items:center}
+.kr-word{position:relative}
+.kr-word:before,.kr-word:after{content:'';position:absolute;width:4vw;height:2vw;border-radius:100% 0 100% 0;background:var(--kora-butter);top:8%;left:4%;transform:rotate(-20deg)}
+.kr-word:after{left:auto;top:auto;bottom:6%;right:4%}
+@media(prefers-reduced-motion:no-preference){
+ .kr-word:before,.kr-word:after{animation:kr-leaf 5s ease-in-out infinite alternate}
+ @keyframes kr-leaf{to{transform:translate(4px,8px) rotate(8deg)}}
+}

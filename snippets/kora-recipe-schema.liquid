@@ -1,0 +1,16 @@
+{% doc %}
+  @param {article} post - Recipe article
+{% enddoc %}
+{% assign info = post.metafields.custom %}
+{% if post.image and info.ingredients.type == 'list.single_line_text_field' and info.steps.type == 'list.single_line_text_field' %}
+  <script type="application/ld+json">
+    {
+      "@context":"https://schema.org",
+      "@type":"Recipe",
+      "name":{{ post.title | json }},
+      "image":{{ post.image | image_url: width: 1200 | prepend: 'https:' | json }},
+      "recipeIngredient":{{ info.ingredients.value | json }},
+      "recipeInstructions":{{ info.steps.value | json }}
+    }
+  </script>
+{% endif %}

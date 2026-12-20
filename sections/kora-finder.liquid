@@ -2,7 +2,7 @@
   <div class="kr-stack">
     <span class="kr-tag">Matcha finder</span>
     <h2>{{ section.settings.heading | escape }}</h2>
-    <progress value="1" max="4" aria-label="Question"></progress>
+    <progress value="1" max="5" aria-label="Question"></progress>
   </div>
   <div class="kr-stack">
     {% assign questions = 'How do you take it?|Which note appeals most?|How familiar are you with matcha?|What texture do you like?' | split: '|' %}
@@ -16,6 +16,13 @@
         </div>
       </div>
     {% endfor %}
+    <div class="kr-stack" data-question hidden>
+      <h3 tabindex="-1">How much would you like to spend?</h3>
+      <div class="kr-row">
+        <button data-answer="value">Show lower prices first</button>
+        <button data-answer="open">Any budget</button>
+      </div>
+    </div>
     <div data-results hidden class="kr-stack">
       <h3 tabindex="-1">Your match</h3>
       {% assign profiles = 'ceremonial-matcha hot grassy regular pure|everyday-matcha hot grassy new-to-it pure|strawberry-cloud berry iced creamy new-to-it|vanilla-dream vanilla hot creamy|coconut-bliss tropical iced creamy|blueberry-bloom berry regular creamy|peach-sunrise peach iced pure|baking-matcha in-bakes in-bakes' | split: '|' %}
@@ -23,7 +30,7 @@
         {% assign handle = profile | split: ' ' | first %}
         {% assign match = all_products[handle] %}
         {% if match.available %}
-          <div data-profile="{{ profile }}" hidden class="kr-stack">
+          <div data-profile="{{ profile }}" data-price="{{ match.price }}" hidden class="kr-stack">
             <a href="{{ match.url }}">{{ match.title | escape }} · {{ match.price | money }} ↗</a>
             <p>{{ match.description | strip_html | truncatewords: 25 | escape }}</p>
             {% render 'kora-buy', item: match %}
