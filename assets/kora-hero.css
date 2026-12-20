@@ -257,3 +257,7 @@ article{padding-block:44px}
  .finder{display:block}
  .offer{font-size:14px}
 }
+
+/* Reserve the final control area while the poster is visible. */
+:host(:not([data-ready])) :is(small,nav,footer){visibility:hidden}
+:host([data-static]) :is(small,nav,footer){display:none}

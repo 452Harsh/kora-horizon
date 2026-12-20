@@ -1,7 +1,7 @@
 {% assign lead = section.settings.product_1 | default: all_products['ceremonial-matcha'] %}
-<kora-hero data-motion="{{ section.settings.motion }}" data-library="{{ 'kora-three.js' | asset_url }}" data-ingredients="{{ 'kora-ingredients.png' | asset_url }}">
+<kora-hero data-motion="{{ section.settings.motion }}" data-library="{{ 'kora-three.js' | asset_url }}" {% for index in (0..3) %}data-ingredient-{{ index }}="{{ 'kora-ingredient-' | append: index | append: '.webp' | asset_url }}" {% endfor %}>
   <a href="{{ routes.all_products_collection_url }}">{{ section.settings.heading | escape }} — Shop all</a>
-  <template>
+  <template shadowrootmode="open">
     <style>{{ 'kora-hero.css' | inline_asset_content }}</style>
     <main><div id="stage"><div id="shadow"></div>
       <div id="poster">
@@ -10,7 +10,12 @@
         {% else %}
           {% render 'kora-photo', photo: 'kora-category-1', alt: 'Matcha in a ceramic bowl', priority: true %}
         {% endif %}
-      </div></div><article><h1>{{ section.settings.heading | escape }}</h1><p data-intro="{{ section.settings.subtitle | escape }}">{{ section.settings.subtitle | escape }}</p><section><small>CHOOSE YOUR FLAVOUR</small><nav aria-label="Choose your flavour"></nav>
+      </div></div><article><h1>{{ section.settings.heading | escape }}</h1><p data-intro="{{ section.settings.subtitle | escape }}">{{ section.settings.subtitle | escape }}</p><section><small>CHOOSE YOUR FLAVOUR</small><nav aria-label="Choose your flavour">
+        <button type="button" aria-pressed="true"><i style="background:#bbd339"></i>Original</button>
+        <button type="button" aria-pressed="false"><i style="background:#ff9ca9"></i>Strawberry</button>
+        <button type="button" aria-pressed="false"><i style="background:#ffdc59"></i>Vanilla</button>
+        <button type="button" aria-pressed="false"><i style="background:#fff6de"></i>Coconut</button>
+      </nav>
       {% assign item = lead %}
       <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}">
         Shop {{ item.title | default: 'Ceremonial Matcha' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
@@ -29,7 +34,7 @@
       </a>
 <a class="finder" href="{{ routes.root_url }}#matcha-finder">Find your flavour ↗</a>
 </section></article><slot hidden></slot></main>
-<footer hidden><div id="count"></div><div id="line"><div id="fill"></div></div><div class="row"><button type="button" aria-label="Previous flavour" id="prev">←</button><button type="button" aria-label="Pause" id="pause">Ⅱ</button><button type="button" aria-label="Next flavour" id="next">→</button></div></footer>
+<footer><div id="count"></div><div id="line"><div id="fill"></div></div><div class="row"><button type="button" aria-label="Previous flavour" id="prev">←</button><button type="button" aria-label="Pause" id="pause">Ⅱ</button><button type="button" aria-label="Next flavour" id="next">→</button></div></footer>
   </template>
 </kora-hero>
 <script type="module" src="{{ 'kora-hero.js' | asset_url }}"></script>

@@ -1,25 +1,25 @@
-async function renderHero(host, root) {
+async function renderHero(host, root, signal) {
   const T = await import(new URL(host.dataset.library, document.baseURI).href);
-  const instance = root.querySelector("main");
-  let visible = true;
-  const visibility = new IntersectionObserver((entries) => visible = entries[0].isIntersecting);
-  visibility.observe(host);
+  if (signal.aborted) return;
+  const compact = innerWidth < 760 || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+  let visible = true, frame = 0, dirty = true, last = 0;
   const $ = (q) => root.querySelector(q), F = [["Original", "#bbd339", "#d6e9a8", "Ceremonial Matcha"], ["Strawberry", "#ff9ca9", "#ffd1cf", "Strawberry Cloud"], ["Vanilla", "#ffdc59", "#ffebaa", "Vanilla Dream"], ["Coconut", "#fff6de", "#bde4dd", "Coconut Bliss"]], stage = $("#stage"), scene = new T.Scene(), cam = new T.OrthographicCamera(-4, 4, 3, -3, 0.1, 50), r = new T.WebGLRenderer({ alpha: true, antialias: true });
   r.domElement.hidden = true;
   stage.append(r.domElement);
   cam.position.z = 10;
   function size() {
     if (!stage.clientHeight) return;
+    dirty = true;
     let w = stage.clientWidth, h = stage.clientHeight, a = w / h, y = Math.max(3.25, 3.39 / a);
     cam.top = y;
     cam.bottom = -y;
     cam.right = y * a;
     cam.left = -y * a;
     cam.updateProjectionMatrix();
-    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.5 : 2, 1600 / Math.max(w, h)));
     r.setSize(w, h, false);
   }
-  const observer = new ResizeObserver(size);
+  const observer = new ResizeObserver(() => { size(); schedule(); });
   observer.observe(stage);
   size();
   const group = (p = scene) => {
@@ -45,10 +45,10 @@ async function renderHero(host, root) {
   let seed = 777, rand = () => (seed = seed * 16807 % 2147483647) / 2147483647, tau = Math.PI * 2;
   function print(k) {
     let c = document.createElement("canvas");
-    c.width = 2048;
-    c.height = 768;
+    c.width = compact ? 1536 : 2048;
+    c.height = c.width * 3 / 8;
     let a = c.getContext("2d");
-    a.scale(0.5, 0.5);
+    a.scale(c.width / 4096, c.width / 4096);
     a.fillStyle = F[k][1];
     a.fillRect(0, 0, 4096, 1536);
     a.translate(2048, 0);
@@ -91,7 +91,7 @@ async function renderHero(host, root) {
     t.anisotropy = 4;
     return t;
   }
-  let labels = F.map((_, k) => print(k)), body = mat(16777215, 20), cap = mat(16777215, 45), gold = mat(14863751, 70), green = mat(7576590);
+  let labels = [print(0)], body = mat(16777215, 20), cap = mat(16777215, 45), gold = mat(14863751, 70), green = mat(7576590);
   body.map = labels[0];
   cyl(tin, 1.24, 2.52, 0, body).rotation.y = Math.PI;
   for (let y of [-1.26, 1.26]) ring(tin, 1.224, 0.028, y, gold);
@@ -126,7 +126,8 @@ ${metal ? "outgoingLight*=.48+1.6*pow(abs(nn.y+.18),4.)+2.*strip;" : ""}
   ring(tin, 1.216, 0.037, -1.275, gold);
   ring(lid, 1.234, 0.031, -0.185, gold);
   ring(lid, 1.12, 0.022, -0.2, gold);
-  let mound = new T.PlaneGeometry(2.39, 2.39, 150, 150), pos = mound.attributes.position;
+  const segments = compact ? 100 : 150;
+  let mound = new T.PlaneGeometry(2.39, 2.39, segments, segments), pos = mound.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i), y = pos.getY(i), d = Math.hypot(x, y), v = Math.max(1, d / 1.184);
     x /= v;
@@ -137,53 +138,67 @@ ${metal ? "outgoingLight*=.48+1.6*pow(abs(nn.y+.18),4.)+2.*strip;" : ""}
   mound.computeVertexNormals();
   let tea = mesh(tin, mound, new T.MeshLambertMaterial({ color: 7378435, flatShading: true }), 0, 1.31);
   tea.rotation.x = -Math.PI / 2;
-  const orbit = group(), dust = [], cols = [], sizes = [];
-  for (let i = 0; i < (innerWidth < 760 ? 16000 : 48000); i++) {
+  const count = compact ? 16000 : 48000;
+  const orbit = group(), dust = new Float32Array(count * 3), brightness = new Float32Array(count), sizes = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
     let a = rand() * tau, w = 0.125 + 0.65 * rand() ** 5, d = 2.79 + (rand() + rand() - 1) * w * 1.4, cs = Math.cos(a), sn = Math.sin(a);
     let x = d * cs, y = 1.42 * cs + 0.77 * sn + (rand() + rand() - 1) * w + 0.055 * Math.sin(11 * a), z = 2.3 * sn - 1.4;
     if (sn > 0) z -= 2.4 * sn;
-    dust.push(x, y, z);
-    let b = 0.13 + rand() ** 2 * 1.17;
-    cols.push(b, b, b);
-    sizes.push(5e-3 + 0.016 * rand() + 0.035 * rand() ** 30);
+    dust[i*3] = x;
+    dust[i*3+1] = y;
+    dust[i*3+2] = z;
+    brightness[i] = 0.13 + rand() ** 2 * 1.17;
+    sizes[i] = 5e-3 + 0.016 * rand() + 0.035 * rand() ** 30;
   }
-  let geo = new T.BufferGeometry();
-  for (let [key, data, n] of [["position", dust, 3], ["color", cols, 3], ["radius", sizes, 1]]) geo.setAttribute(key, new T.Float32BufferAttribute(data, n));
-  let pm = new T.ShaderMaterial({ uniforms: { t: { value: 0 }, tone: { value: new T.Color() }, scale: { value: 90 } }, transparent: true, depthWrite: false, vertexShader: `attribute float radius;attribute vec3 color;varying vec3 c;uniform float t,scale;
-void main(){vec3 p=position;float a=p.z*2.+p.x*3.+radius*65.+t;c=color;p.y+=.09*sin(a);p.x+=.1*cos(a);p.z+=.12*sin(a*2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.,scale*radius);}`, fragmentShader: `varying vec3 c;uniform vec3 tone;
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.BufferAttribute(dust, 3));
+  geo.setAttribute("brightness", new T.BufferAttribute(brightness, 1));
+  geo.setAttribute("radius", new T.BufferAttribute(sizes, 1));
+  let pm = new T.ShaderMaterial({ uniforms: { t: { value: 0 }, tone: { value: new T.Color() }, scale: { value: 90 } }, transparent: true, depthWrite: false, vertexShader: `attribute float radius;attribute float brightness;varying float c;uniform float t,scale;
+void main(){vec3 p=position;float a=p.z*2.+p.x*3.+radius*65.+t;c=brightness;p.y+=.09*sin(a);p.x+=.1*cos(a);p.z+=.12*sin(a*2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.,scale*radius);}`, fragmentShader: `varying float c;uniform vec3 tone;
 void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragColor=vec4(tone*c*(1.-q.x-q.y),.85*(1.-smoothstep(.24,.51,d)));
 #include <colorspace_fragment>
 }` });
   orbit.add(new T.Points(geo, pm));
-  const atlas = await new T.TextureLoader().loadAsync(host.dataset.ingredients).catch(error => {
-    observer.disconnect();
-    visibility.disconnect();
-    labels.forEach(texture => texture.dispose());
-    scene.traverse(object => {object.geometry?.dispose();object.material?.dispose();});
-    r.dispose();
-    throw error;
-  });
-  atlas.colorSpace = T.SRGBColorSpace;
-  let sets = F.map((_, k) => [0, 1].map((j) => {
-    let tex = atlas.clone();
-    tex.repeat.set(0.488, 0.488);
-    tex.offset.set(5e-3 + 0.5 * (k % 2), k < 2 ? 0.506 : 5e-3);
-    tex.needsUpdate = true;
+  // Each flavour owns one shared pair of ingredient meshes, created on demand.
+  const sets = new Map(), pending = new Map();
+  const loader = new T.TextureLoader();
+  function prepare(k) {
+    if (sets.has(k) || pending.has(k) || signal.aborted) return;
+    const task = loader.loadAsync(host.getAttribute('data-ingredient-' + k)).then(tex => {
+      if (signal.aborted) { tex.dispose(); return; }
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.repeat.set(0.976, 0.976);
+      tex.offset.set(0.01, k < 2 ? 0.012 : 0.01);
+      sets.set(k, createPair(k, tex));
+      dirty = true;
+      schedule();
+    }).catch(() => {
+      // A missing garnish must not disable the tin or shopping controls.
+    });
+    pending.set(k, task);
+  }
+  function createPair(k, tex) {
     let geom = new T.PlaneGeometry(1, 1, 40, 40), p = geom.attributes.position;
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i), y = p.getY(i);
       p.setZ(i, k === 0 ? 0.16 * Math.sin(x * 4 + y * 3) : Math.sqrt(Math.max(0, 0.25 - x * x - y * y)) * (k === 1 ? 0.68 : 0.24));
     }
-    geom.computeVertexNormals();
-    return mesh(scene, geom, new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.15, side: T.DoubleSide }));
-  }));
-  let active = -1, phase = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, px = 0, py = 0, manual = null;
-  const ease = (x) => x * x * (3 - 2 * x), mix = (a, b, x) => a + (b - a) * x;
+    const material = new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.15, side: T.DoubleSide });
+    material.forceSinglePass = true;
+    return [mesh(scene, geom, material), mesh(scene, geom, material)];
+  }
+  const backgrounds = F.map(f => new T.Color(f[2])), mixed = new T.Color();
+  const main = $("main"), shadow = $("#shadow"), fill = $("#fill");
+  let previous = -1, active = -1, phase = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, px = 0, py = 0, manual = null;
+  const ease = (x) => x * x * (3 - 2 * x);
   function draw(t) {
     let u = manual ? manual.u : t % 4, from = manual ? manual.from : Math.floor(t / 4) % 4, to = manual ? manual.to : (from + 1) % 4, q = manual ? u : Math.max(0, u - 2.8) / 1.2, s = ease(q), k = s < 0.5 ? from : to, v = t * tau / 4, pulse = Math.sin(Math.PI * s);
+    if (!manual && playing && u > 2) prepare(to);
     if (k !== active) {
+      prepare(k);
       active = k;
-      body.map = labels[k];
+      body.map = labels[k] ??= print(k);
       cap.color.set(F[k][1]);
       pm.uniforms.tone.value.set([8494597, 14108486, 12814884, 16775391][k]);
       $("#count").textContent = "0" + (k + 1) + "  /  04";
@@ -192,7 +207,8 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
       root.querySelectorAll(".offer").forEach((a, i) => a.hidden = i !== k);
       root.querySelectorAll("nav button").forEach((b, i) => b.setAttribute("aria-pressed", i === k));
     }
-    $("main").style.backgroundColor = new T.Color(F[from][2]).lerp(new T.Color(F[to][2]), s).getStyle();
+    if (s || k !== previous) main.style.backgroundColor = mixed.copy(backgrounds[from]).lerp(backgrounds[to], s).getStyle();
+    previous = s ? -1 : k;
     tin.position.y = -0.29 + 0.05 * Math.sin(v);
     tin.rotation.set(0.18 + 0.045 * Math.cos(v) + py * 0.12, tau * s + 0.09 * Math.sin(v) + px * 0.42, -0.21 + 0.055 * Math.sin(v) + 0.38 * pulse, "ZXY");
     lid.position.set(0.06, 2.32 + 0.06 * Math.sin(v + 0.4) - 0.81 * pulse, 0);
@@ -212,8 +228,8 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
       g.rotation.set(0.24 * Math.sin(v + j), 0.36 * Math.cos(v + j), [k === 0 ? 1.45 : 0.45, -0.38, -0.91][j] + 0.26 * Math.sin(v + j) + tau * s);
       g.scale.setScalar([1.1, 0.93, 0.51][j] * (1 - pulse));
     }));
-    $("#shadow").style.transform = "scale(" + (1 - 0.12 * Math.sin(v)) + ")";
-    $("#fill").style.transform = "scaleX(" + (manual ? s : u / 4) + ")";
+    shadow.style.transform = "scale(" + (1 - 0.12 * Math.sin(v)) + ")";
+    fill.style.transform = "scaleX(" + (manual ? s : u / 4) + ")";
     r.render(scene, cam);
   }
   function state() {
@@ -222,23 +238,21 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
   }
   function choose(k) {
     if (k === active) return;
+    prepare(k);
     manual = { from: active, to: k, u: 0 };
+    schedule();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       manual = null;
       phase = k * 4;
       draw(phase);
     }
   }
-  F.forEach(([n, c], k) => {
-    let b = document.createElement("button");
-    b.innerHTML = '<i style="background:' + c + '"></i>' + n;
-    b.onclick = () => choose(k);
-    $("nav").append(b);
-  });
+  root.querySelectorAll("nav button").forEach((button, k) => button.onclick = () => choose(k));
   $("#prev").onclick = () => choose((active + 3) % 4);
   $("#next").onclick = () => choose((active + 1) % 4);
   $("#pause").onclick = () => {
     playing = !playing;
+    schedule();
     state();
   };
   $("main").onpointermove = (e) => {
@@ -247,25 +261,16 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
       py = e.clientY / innerHeight - 0.5;
     }
   };
-  let last = performance.now();
+  function schedule() {
+    if (!frame && visible && !document.hidden && !signal.aborted && (playing || manual || dirty)) {
+      frame = requestAnimationFrame(loop);
+    }
+  }
   function loop(now) {
-    if (!host.isConnected || !instance.isConnected || host.failed) {
-      observer.disconnect();
-      visibility.disconnect();
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        o.material?.map?.dispose();
-        o.material?.dispose();
-      });
-      labels.forEach((t) => t.dispose());
-      atlas.dispose();
-      r.dispose();
-      return;
-    }
-    if (!visible) {
-      requestAnimationFrame(loop);
-      return;
-    }
+    frame = 0;
+    if (!visible || document.hidden || signal.aborted) return;
+    if (now - last < (compact ? 31 : 15)) { schedule(); return; }
+    dirty = false;
     let dt = Math.max(0, Math.min(0.1, (now - last) / 1e3));
     last = now;
     if (manual) {
@@ -275,53 +280,117 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
         manual = null;
       }
       draw(phase);
-    } else if (playing) {
-      phase = (phase + dt) % 16;
+    } else {
+      if (playing) phase = (phase + dt) % 16;
       draw(phase);
     }
-    requestAnimationFrame(loop);
+    schedule();
   }
-  size();
+  function resume() {
+    last = performance.now();
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    schedule();
+  }
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    resume();
+  });
+  visibility.observe(host);
+  document.addEventListener('visibilitychange', resume, { signal });
+  signal.addEventListener('abort', () => {
+    visibility.disconnect();
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    main.onpointermove = null;
+    root.querySelectorAll('button').forEach(button => button.onclick = null);
+    const resources = new Set(labels);
+    scene.traverse(o => {
+      resources.add(o.geometry);
+      resources.add(o.material);
+      resources.add(o.material?.map);
+    });
+    resources.forEach(resource => resource?.dispose());
+    r.dispose();
+    r.domElement.remove();
+  }, { once: true });
+  r.domElement.addEventListener('webglcontextlost', () => host.fallback(), { once: true, signal });
   state();
   draw(0);
   $("#poster").hidden = true;
   r.domElement.hidden = false;
-  $("footer").hidden = false;
-  r.domElement.addEventListener("webglcontextlost", () => {
-    host.failed = true;
-    showPoster(root);
-  }, { once:true });
-  requestAnimationFrame(loop);
+  host.setAttribute('data-ready', '');
+  resume();
 }
-function showPoster(root) {
-  root.querySelector("#poster").hidden = false;
-  root.querySelector("footer").hidden = true;
-  root.querySelector("nav").hidden = true;
-  root.querySelector("small").hidden = true;
-  root.querySelectorAll(".offer").forEach((link,index) => link.hidden = index !== 0);
-  const intro = root.querySelector("article p");
-  intro.textContent = intro.dataset.intro;
-  root.querySelector("canvas")?.remove();
-}
+
 if (!customElements.get("kora-hero")) {
   customElements.define("kora-hero", class extends HTMLElement {
     connectedCallback() {
-      const root = this.shadowRoot || this.attachShadow({mode:"open"});
-      root.replaceChildren(this.querySelector("template").content.cloneNode(true));
-      showPoster(root);
-      if (this.dataset.motion === 'false' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Shopify theme-editor fragments may not have parsed declarative shadow DOM.
+      if (!this.shadowRoot) {
+        const template = this.querySelector('template');
+        if (!template) {
+          if (document.readyState === 'loading') this.retry = requestAnimationFrame(() => this.connectedCallback());
+          return;
+        }
+        this.attachShadow({mode:"open"}).append(template.content.cloneNode(true));
+      }
+      const root = this.shadowRoot;
+      this.removeAttribute('data-static');
+      this.removeAttribute('data-ready');
+      root.querySelector('#poster').hidden = false;
+      if (this.dataset.motion === 'false' || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          navigator.connection?.saveData || navigator.deviceMemory <= 1) {
+        this.fallback();
+        return;
+      }
+      this.started = false;
+      const {signal} = this.controller = new AbortController();
       this.loader = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || document.hidden || signal.aborted || this.started) return;
+        this.started = true;
         this.loader.disconnect();
-        renderHero(this,root).then(()=>{
-          if(!this.failed) {
-            root.querySelector("nav").hidden = false;
-            root.querySelector("small").hidden = false;
+        const start = () => {
+          if (signal.aborted) return;
+          const rect = this.getBoundingClientRect();
+          if (document.hidden || rect.bottom <= 0 || rect.top >= innerHeight) {
+            this.started = false;
+            this.loader.observe(this);
+            return;
           }
-        }).catch(()=>showPoster(root));
+          renderHero(this, root, signal).catch(() => { if (!signal.aborted) this.fallback(); });
+        };
+        const poster = root.querySelector('#poster img');
+        const loaded = poster?.decode?.().catch(() => {});
+        Promise.race([loaded, new Promise(resolve => setTimeout(resolve, 850))]).then(() => {
+          if (signal.aborted) return;
+          if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 500});
+          else requestAnimationFrame(start);
+        });
       });
       this.loader.observe(this);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !this.hasAttribute('data-ready') && !this.started) {
+          this.loader.unobserve(this);
+          this.loader.observe(this);
+        }
+      }, {signal});
     }
-    disconnectedCallback() {this.loader?.disconnect();}
+    fallback() {
+      this.controller?.abort();
+      this.removeAttribute('data-ready');
+      this.setAttribute('data-static','');
+      const root = this.shadowRoot;
+      root.querySelector('#poster').hidden = false;
+      root.querySelectorAll('.offer').forEach((link,index) => link.hidden = index !== 0);
+      const intro = root.querySelector('article p');
+      intro.textContent = intro.dataset.intro;
+      root.querySelector('main').style.removeProperty('background-color');
+    }
+    disconnectedCallback() {
+      cancelAnimationFrame(this.retry);
+      this.loader?.disconnect();
+      this.controller?.abort();
+    }
   });
 }
