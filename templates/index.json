@@ -10,6 +10,7 @@
 {
   "sections": {
     "kora_hero": { "type": "kora-hero" },
+    "kora_categories": { "type": "kora-categories" },
     "hero_jVaWmY": {
       "disabled": true,
       "type": "hero",
@@ -279,6 +280,7 @@
   },
   "order": [
     "kora_hero",
+    "kora_categories",
     "hero_jVaWmY",
     "product_list_fa6P9H"
   ]
