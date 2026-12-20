@@ -107,7 +107,7 @@
 .kr-crumb a{color:inherit}
 .kr-links{display:flex;flex-wrap:wrap;gap:16px 30px;padding:24px var(--kora-gutter);background:var(--kora-forest)}
 .kr-links a{color:var(--kora-cream)}
-@media(max-width:480px){header-actions .kr-heart{min-width:30px;padding:0;font-size:22px}}
+@media(max-width:359px){#header-component .header-logo [data-testid="header-logo"]{font-size:17px}}
 .kr-preview,.kr-badge{position:absolute;top:10px;left:10px;z-index:3;background:var(--kora-paper);color:var(--kora-forest);border:0;font-size:13px;font-weight:600;padding:10px 12px;border-radius:30px}
 .kr-preview{cursor:pointer}
 .kr-preview:hover{background:var(--kora-forest);color:white}
