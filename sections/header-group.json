@@ -17,28 +17,60 @@
         "announcement_BxgCk9": {
           "type": "_announcement",
           "settings": {
-            "text": "Welcome to our store",
+            "text": "Make every sip a ritual.",
             "link": "",
             "font": "var(--font-subheading--family)",
             "font_size": "0.75rem",
             "weight": "",
             "letter_spacing": "normal",
-            "case": "none"
+            "case": "none",
+            "text_color": "#f8f5e9"
+          },
+          "blocks": {}
+        },
+        "announcement_matcha": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Discover your favourite matcha ↗",
+            "link": "shopify://collections/all",
+            "font": "var(--font-subheading--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": "#f8f5e9"
+          },
+          "blocks": {}
+        },
+        "announcement_ritual": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Whisk. Sip. Repeat.",
+            "link": "",
+            "font": "var(--font-subheading--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": "#f8f5e9"
           },
           "blocks": {}
         }
       },
       "block_order": [
-        "announcement_BxgCk9"
+        "announcement_BxgCk9",
+        "announcement_matcha",
+        "announcement_ritual"
       ],
       "name": "t:names.announcement_bar",
       "settings": {
-        "speed": 5,
+        "speed": 6,
         "section_width": "page-width",
-        "divider_width": 1,
-        "padding-block-start": 15,
-        "padding-block-end": 15,
-        "divider_color": "{{ settings.color_palette.color3 }}"
+        "divider_width": 0,
+        "padding-block-start": 10,
+        "padding-block-end": 10,
+        "divider_color": "{{ settings.color_palette.color3 }}",
+        "background_color": "#203c2b"
       }
     },
     "header_section": {

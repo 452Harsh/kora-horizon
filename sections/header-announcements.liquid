@@ -24,6 +24,7 @@
 
   <announcement-bar-component
     class="announcement-bar__slider"
+    {% unless section.settings.show_arrows %}data-hide-arrows{% endunless %}
     {% if autoplay == true %}
       autoplay="{{ section.settings.speed }}" aria-live="polite"
     {% endif %}
@@ -35,6 +36,9 @@
     <div class="announcement-bar__slides">
       {% content_for 'blocks' %}
     </div>
+    {% if autoplay %}
+      <button type="button" class="announcement-toggle" data-rotation hidden aria-label="Pause announcements">Ⅱ</button>
+    {% endif %}
   </announcement-bar-component>
 </aside>
 
@@ -44,6 +48,7 @@
   }
 
   .announcement-bar__slider {
+    --button-size: 36px;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -54,11 +59,15 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .announcement-bar__slider[data-hide-arrows] slideshow-arrows { display: none }
+  }
+
   .announcement-bar__slides {
     display: grid;
     grid: [stack] auto / [stack] auto;
-    width: calc(100% - var(--button-size) * 2);
-    max-width: 680px;
+    width: calc(100% - var(--button-size) * 2 - 68px);
+    max-width: 640px;
     margin-inline: auto;
   }
 
@@ -66,13 +75,27 @@
     grid-area: stack;
   }
 
+  .announcement-toggle:not([hidden]) {
+    position: absolute;
+    inset-inline-end: var(--button-size);
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
   .announcement-bar__slide {
     transition:
+      translate .4s ease,
       opacity 0.5s ease-in-out,
       visibility 0.5s ease-in-out;
     content-visibility: visible;
 
     &[aria-hidden='true'] {
+      translate: 0 7px;
       opacity: 0;
       visibility: hidden;
     }
@@ -126,6 +149,9 @@
     position: absolute;
     inset: 0;
   }
+  @media (prefers-reduced-motion: reduce) {
+    .announcement-bar__slide { transition: none }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -140,6 +166,7 @@
     "groups": ["header"]
   },
   "settings": [
+    {"type":"checkbox","id":"show_arrows","label":"Show navigation arrows","default":true},
     {
       "type": "range",
       "id": "speed",

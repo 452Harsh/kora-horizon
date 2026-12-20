@@ -21,15 +21,54 @@ export class AnnouncementBar extends Component {
    */
   #interval = undefined;
 
+  #motion = matchMedia('(prefers-reduced-motion: reduce)');
+  #observer = new IntersectionObserver(([entry]) => {
+    this.#visible = entry.isIntersecting;
+    this.#sync();
+  });
+  #visible = false;
+  #events = new AbortController();
+
   connectedCallback() {
     super.connectedCallback();
-
-    this.addEventListener('mouseenter', this.suspend);
-    this.addEventListener('mouseleave', this.resume);
-    document.addEventListener('visibilitychange', this.#handleVisibilityChange);
-
-    this.play();
+    this.#events = new AbortController();
+    const options = { signal: this.#events.signal };
+    for (const event of ['mouseenter', 'mouseleave', 'focusin']) {
+      this.addEventListener(event, this.#sync, options);
+    }
+    this.addEventListener('focusout', () => queueMicrotask(this.#sync), options);
+    document.addEventListener('visibilitychange', this.#sync, options);
+    this.#motion.addEventListener('change', this.#sync, options);
+    this.querySelector('[data-rotation]')?.addEventListener('click', () => {
+      this.toggleAttribute('paused');
+      this.#sync();
+    }, options);
+    this.#observer.observe(this);
+    this.#sync();
   }
+
+  disconnectedCallback() {
+    clearInterval(this.#interval);
+    this.#events.abort();
+    this.#observer.disconnect();
+    super.disconnectedCallback();
+  }
+
+  #sync = () => {
+    clearInterval(this.#interval);
+    const control = this.querySelector('[data-rotation]');
+    const paused = this.hasAttribute('paused');
+    if (control instanceof HTMLButtonElement) {
+      control.hidden = this.#motion.matches;
+      control.textContent = paused ? '▶' : 'Ⅱ';
+      control.setAttribute('aria-label', paused ? 'Play announcements' : 'Pause announcements');
+    }
+    const stopped = paused || !this.#visible || this.#motion.matches || document.hidden || this.matches(':hover, :focus-within');
+    this.setAttribute('aria-live', stopped ? 'polite' : 'off');
+    if (!stopped && this.autoplayInterval) {
+      this.#interval = window.setInterval(() => this.next(), this.autoplayInterval);
+    }
+  };
 
   next() {
     this.current += 1;
@@ -37,60 +76,6 @@ export class AnnouncementBar extends Component {
 
   previous() {
     this.current -= 1;
-  }
-
-  /**
-   * Starts automatic slide playback.
-   * @param {number} [interval] - The time interval in seconds between slides.
-   */
-  play(interval = this.autoplayInterval) {
-    if (!this.autoplay) return;
-
-    this.paused = false;
-
-    this.#interval = setInterval(() => {
-      if (this.matches(':hover') || document.hidden) return;
-
-      this.next();
-    }, interval);
-  }
-
-  /**
-   * Pauses automatic slide playback.
-   */
-  pause() {
-    this.paused = true;
-    this.suspend();
-  }
-
-  get paused() {
-    return this.hasAttribute('paused');
-  }
-
-  set paused(paused) {
-    this.toggleAttribute('paused', paused);
-  }
-
-  /**
-   * Suspends automatic slide playback.
-   */
-  suspend() {
-    clearInterval(this.#interval);
-    this.#interval = undefined;
-  }
-
-  /**
-   * Resumes automatic slide playback if autoplay is enabled.
-   */
-  resume() {
-    if (!this.autoplay || this.paused) return;
-
-    this.pause();
-    this.play();
-  }
-
-  get autoplay() {
-    return Boolean(this.autoplayInterval);
   }
 
   get autoplayInterval() {
@@ -119,10 +104,6 @@ export class AnnouncementBar extends Component {
     });
   }
 
-  /**
-   * Pause the slideshow when the page is hidden.
-   */
-  #handleVisibilityChange = () => (document.hidden ? this.pause() : this.resume());
 }
 
 if (!customElements.get('announcement-bar-component')) {
