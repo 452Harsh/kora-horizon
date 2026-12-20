@@ -1,0 +1,44 @@
+{% assign handles = 'ceremonial-matcha,strawberry-cloud,vanilla-dream,coconut-bliss,blueberry-bloom,peach-sunrise' | split: ',' %}
+{% assign colours = 'matcha,pink,butter,ivory,lavender,peach' | split: ',' %}
+{% assign notes = 'Grassy and rounded|Bright summer berries|Soft vanilla|Mellow coconut|Dark berries|Juicy stone fruit' | split: '|' %}
+{% assign sweetness = 'Delicate|Fruity|Dessert-like|Mild|Jammy|Light' | split: '|' %}
+{% assign preparation = 'Whisk with warm water|Pour over iced milk|Fold into warm oat milk|Serve over coconut milk and ice|Layer with cold milk|Top with sparkling water' | split: '|' %}
+<section class="kr kr-stack" data-flavours id="flavours" style="--tone:var(--kora-matcha)">
+  <h2>{{ section.settings.heading | escape }}</h2>
+  <div class="kr-row">
+    {% assign first_handle = blank %}
+    {% for handle in handles %}
+      {% assign tea = all_products[handle] %}
+      {% if tea != blank %}
+        {% if first_handle == blank %}{% assign first_handle = handle %}{% endif %}
+        <button data-flavour="{{ handle }}" style="--chip:var(--kora-{{ colours[forloop.index0] }})" aria-pressed="{% if first_handle == handle %}true{% else %}false{% endif %}">
+          <span class="kr-swatch"></span>{{ tea.title | escape }}
+        </button>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% for handle in handles %}
+    {% assign i = forloop.index0 %}
+    {% assign tea = all_products[handle] %}
+    {% if tea == blank %}{% continue %}{% endif %}
+    <div data-panel="{{ handle }}" class="kr-split" style="width:100%" {% unless handle == first_handle %}hidden{% endunless %}>
+      {% if tea.featured_image %}
+        {{ tea.featured_image | image_url: width: 1100 | image_tag: widths: '360,540,800,1100', sizes: '(max-width:760px) 90vw,42vw', loading: 'lazy' }}
+      {% else %}
+        <img src="{{ 'kora-scene-0.jpg' | asset_url }}" width="1536" height="1024" alt="Whisking a bowl of matcha" loading="lazy">
+      {% endif %}
+      <div class="kr-stack">
+        <div class="kr-tag">{{ tea.type | escape }}</div>
+        <h3><a href="{{ tea.url }}">{{ tea.title | escape }}</a></h3>
+        <p>{{ tea.description | strip_html | truncatewords: 34 | escape }}</p>
+        <p><b>Tasting notes</b> · {{ tea.metafields.custom.tasting_notes.value | default: notes[i] | escape }}</p>
+        <p><b>Sweetness</b> · {{ tea.metafields.custom.sweetness.value | default: sweetness[i] | escape }}</p>
+        <p><b>Try it</b> · {{ tea.metafields.custom.preparation.value | default: preparation[i] | escape }}</p>
+        <div class="kr-row">{% render 'kora-buy', item: tea %}{% render 'kora-heart', item: tea %}</div>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% schema %}
+{"name":"KŌRA flavours","settings":[{"type":"text","id":"heading","label":"Heading","default":"Find your flavour."}],"presets":[{"name":"KŌRA flavours"}]}
+{% endschema %}

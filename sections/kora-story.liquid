@@ -1,0 +1,23 @@
+<section id="our-story" class="kr kr-story kr-dark">
+  <div class="kr-stack">
+    <span class="kr-tag">The KŌRA story · Brand concept</span>
+    <h2>{{ section.settings.heading | escape }}</h2>
+    <p>{{ section.settings.copy | escape }}</p>
+    <a class="kr-btn" href="{{ section.settings.link | default: routes.all_products_collection_url }}">Meet your matcha ↗</a>
+  </div>
+  <div class="kr-stack">
+    {% assign stages = 'The tea leaf|A fine powder|The perfect whisk|Your daily ritual' | split: '|' %}
+    {% assign stories = 'Imagine a hillside of green tea at first light. Our story starts with a simple question. How much of that colour can you bring to a cup?|A stone mill turns tea leaves into fine powder. In the bowl, those tiny particles stay suspended as you whisk.|Sift a spoonful into a wide bowl. Add warm water and move the whisk in a small, quick W until a fine foam forms.|Pour over ice or drink straight from the bowl. A quiet few minutes, made your way.' | split: '|' %}
+    {% assign photos = '2,3,0,1' | split: ',' %}
+    {% for stage in stages %}
+      {% assign file = 'kora-scene-' | append: photos[forloop.index0] | append: '.jpg' %}
+      <article class="kr-stack">
+        <img width="1536" height="1024" src="{{ file | asset_url }}" alt="{{ stage }}" loading="lazy">
+        <h3>{{ stage }}</h3><p>{{ stories[forloop.index0] }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% schema %}
+{"name":"KŌRA story","settings":[{"type":"text","id":"heading","label":"Heading","default":"From leaf to cup."},{"type":"textarea","id":"copy","label":"Introduction","default":"We imagined KŌRA for mornings when the kettle boils before the day gets busy. A bowl, a whisk and time for one good cup."},{"type":"url","id":"link","label":"Shop link"}],"presets":[{"name":"KŌRA story"}]}
+{% endschema %}

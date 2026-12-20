@@ -1,0 +1,41 @@
+<matcha-finder id="matcha-finder" class="kr kr-split" style="--tone:{{ section.settings.background }}">
+  <div class="kr-stack">
+    <span class="kr-tag">Matcha finder</span>
+    <h2>{{ section.settings.heading | escape }}</h2>
+    <progress value="1" max="4" aria-label="Question"></progress>
+  </div>
+  <div class="kr-stack">
+    {% assign questions = 'How do you take it?|Which note appeals most?|How familiar are you with matcha?|What texture do you like?' | split: '|' %}
+    {% assign options = 'Hot,Iced,In bakes|Grassy,Berry,Vanilla,Tropical,Peach|New to it,Regular|Pure,Creamy' | split: '|' %}
+    {% for question in questions %}
+      <div class="kr-stack" data-question {% unless forloop.first %}hidden{% endunless %}>
+        <h3 tabindex="-1">{{ question }}</h3>
+        <div class="kr-row">
+          {% assign choices = options[forloop.index0] | split: ',' %}
+          {% for choice in choices %}<button data-answer="{{ choice | handleize }}">{{ choice }}</button>{% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    <div data-results hidden class="kr-stack">
+      <h3 tabindex="-1">Your match</h3>
+      {% assign profiles = 'ceremonial-matcha hot grassy regular pure|everyday-matcha hot grassy new-to-it pure|strawberry-cloud berry iced creamy new-to-it|vanilla-dream vanilla hot creamy|coconut-bliss tropical iced creamy|blueberry-bloom berry regular creamy|peach-sunrise peach iced pure|baking-matcha in-bakes in-bakes' | split: '|' %}
+      {% for profile in profiles %}
+        {% assign handle = profile | split: ' ' | first %}
+        {% assign match = all_products[handle] %}
+        {% if match.available %}
+          <div data-profile="{{ profile }}" hidden class="kr-stack">
+            <a href="{{ match.url }}">{{ match.title | escape }} · {{ match.price | money }} ↗</a>
+            <p>{{ match.description | strip_html | truncatewords: 25 | escape }}</p>
+            {% render 'kora-buy', item: match %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <a href="{{ routes.all_products_collection_url }}">See all products</a>
+      <button data-reset>Start again</button>
+    </div>
+    <button data-back hidden>← Back</button>
+  </div>
+</matcha-finder>
+{% schema %}
+{"name":"KŌRA matcha finder","settings":[{"type":"text","id":"heading","label":"Heading","default":"Which matcha is yours?"},{"type":"color","id":"background","label":"Background","default":"#f5df8b"}],"presets":[{"name":"KŌRA matcha finder"}]}
+{% endschema %}

@@ -1,0 +1,46 @@
+<ritual-builder class="kr kr-split" data-currency="{{ cart.currency.iso_code | default: shop.currency }}" id="build-ritual">
+  <div class="kr-stack">
+    <h2>{{ section.settings.heading | escape }}</h2>
+    {% if section.settings.image %}
+      {{ section.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', class: 'kr-wide' }}
+    {% else %}
+      <img class="kr-wide" src="{{ 'kora-scene-4.jpg' | asset_url }}" alt="Bamboo whisk, scoop and ceramic whisk holder" width="1536" height="1024" loading="lazy">
+    {% endif %}
+  </div>
+  <div class="kr-stack">
+    <progress aria-label="Bundle step" max="4" value="1"></progress>
+    <div class="kr-stack" data-step>
+      <h3 tabindex="-1">Choose your matcha</h3>
+      {% assign teas = collections['pure-matcha'].products | concat: collections['flavoured-matcha'].products %}
+      {% if section.settings.teas != blank %}{% assign teas = section.settings.teas.products %}{% endif %}
+      {% for tea in teas %}{% render 'kora-choices', item: tea %}{% endfor %}
+    </div>
+    <div class="kr-stack" data-step hidden>
+      <h3 tabindex="-1">Pick your bowl</h3>
+      {% assign bowl = section.settings.bowl | default: all_products['ceramic-matcha-bowl'] %}
+      {% render 'kora-choices', item: bowl %}
+    </div>
+    <div class="kr-stack" data-step hidden>
+      <h3 tabindex="-1">Choose a finishing touch</h3>
+      {% for accessory in collections.accessories.products %}
+        {% unless accessory.id == bowl.id %}{% render 'kora-choices', item: accessory %}{% endunless %}
+      {% endfor %}
+    </div>
+    <div class="kr-stack" data-step hidden>
+      <h3 tabindex="-1">Your ritual</h3>
+      <div class="kr-stack" data-summary></div>
+      <button class="kr-btn" data-order>Add all three to bag</button>
+      <span role="status"></span>
+    </div>
+    <strong>Total · <output>{{ 0 | money }}</output></strong>
+    <button data-back hidden>← Back</button>
+    <a href="{{ routes.all_products_collection_url }}">Browse all products ↗</a>
+  </div>
+</ritual-builder>
+{% schema %}
+{"name":"KŌRA ritual builder","settings":[
+{"type":"text","id":"heading","label":"Heading","default":"Build your ritual."},
+{"type":"image_picker","id":"image","label":"Photograph"},
+{"type":"collection","id":"teas","label":"Tea selection"},
+{"type":"product","id":"bowl","label":"Bowl"}],"presets":[{"name":"KŌRA ritual builder"}]}
+{% endschema %}

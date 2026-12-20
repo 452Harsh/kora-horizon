@@ -1,0 +1,15 @@
+{% if product %}
+  <article class="kr-stack" data-saved-card>
+    <a href="{{ product.url }}">
+      {% if product.featured_image %}{{ product.featured_image | image_url: width: 480 | image_tag: loading: 'lazy' }}{% endif %}
+      {{ product.title | escape }} · {{ product.price | money }}
+    </a>
+    <div class="kr-row">
+      {% render 'kora-heart', item: product %}
+      {% render 'kora-buy', item: product %}
+    </div>
+  </article>
+{% endif %}
+{% schema %}
+{"name":"Saved product","settings":[]}
+{% endschema %}
