@@ -4,9 +4,9 @@
 :host {
   display: block;
   margin: 0;
-  color: #102e18;
-  font: 16px Arial, sans-serif;
-  background: #faf6eb;
+  color: var(--kora-forest);
+  font: 16px var(--font-body--family);
+  background: var(--kora-cream);
 }
 button {
   cursor: pointer;
@@ -73,6 +73,7 @@ button {
   pointer-events: auto;
 }
 h1 {
+  font-family: var(--font-heading--family);
   font-size: min(6.8vw, 11.5vh);
   line-height: .93;
   letter-spacing: -.063em;
@@ -108,7 +109,7 @@ nav button {
 }
 nav button[aria-pressed=true],
 nav button:hover {
-  background: #102e18;
+  background: var(--kora-forest);
   color: white;
 }
 i {
@@ -166,7 +167,7 @@ footer button {
   background: #163b2420;
 }
 #fill {
-  background: #102e18;
+  background: var(--kora-forest);
   height: 100%;
   transform-origin: left;
 }
@@ -230,7 +231,7 @@ footer button {
 }
 .offer {
   display: inline-block;
-  background: #102e18;
+  background: var(--kora-forest);
   color: white;
   border-radius: 40px;
   text-decoration: none;

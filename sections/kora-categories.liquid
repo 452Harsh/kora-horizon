@@ -22,10 +22,10 @@
 
 {% stylesheet %}
   .kora-shop {
-    background: #faf6eb;
-    color: #102e18;
-    padding: clamp(30px,4vw,72px) 5%;
-    font-family: Arial, sans-serif;
+    background: var(--kora-cream);
+    color: var(--kora-forest);
+    padding: var(--kora-space) var(--kora-gutter);
+    font-family: var(--font-body--family);
   }
   .kora-shop header {
     display:flex;
@@ -36,7 +36,7 @@
     margin-bottom:clamp(20px,2vw,36px);
   }
   .kora-shop h2 {
-    font:900 clamp(32px,4vw,74px)/1 Arial,sans-serif;
+    font: var(--kora-title);
     letter-spacing:-.06em;
     color:inherit;
     margin:0;
@@ -45,7 +45,7 @@
   .kora-shop header a { font-size:clamp(13px,1.1vw,18px); text-decoration:underline; text-underline-offset:4px }
   .kora-shop-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px 1.4vw }
   .kora-shop-grid a { font-size:clamp(16px,1.7vw,32px); letter-spacing:-.045em; line-height:1.2 }
-  .kora-shop-grid div { overflow:hidden; border-radius:14px; margin-bottom:12px }
+  .kora-shop-grid div { overflow:hidden; border-radius:var(--kora-radius); margin-bottom:12px }
   .kora-shop-grid img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover }
   @media(max-width:800px) {
     .kora-shop-grid { grid-template-columns:repeat(2,1fr); column-gap:12px }

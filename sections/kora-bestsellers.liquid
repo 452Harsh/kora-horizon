@@ -60,10 +60,10 @@
 
 {% stylesheet %}
   .kora-best {
-    background: #faf6eb;
-    color: #102e18;
-    padding: 20px 5% clamp(48px, 6vw, 96px);
-    font-family: Arial, sans-serif;
+    background: var(--kora-cream);
+    color: var(--kora-forest);
+    padding: 20px var(--kora-gutter) clamp(48px, 6vw, 96px);
+    font-family: var(--font-body--family);
   }
   .kora-best header {
     display: flex;
@@ -74,7 +74,7 @@
   .kora-best h2 {
     color: inherit;
     margin: 0;
-    font: 900 clamp(32px, 4vw, 74px)/1 Arial, sans-serif;
+    font: var(--kora-title);
     letter-spacing: -.06em;
   }
   .kora-best header a {
@@ -93,13 +93,13 @@
   .kora-best-link { display: block; color: inherit; text-decoration: none }
   .kora-best-photo {
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: var(--kora-radius);
     background: #eee4d4;
     aspect-ratio: 1;
   }
   .kora-best-photo :is(img,svg) { width: 100%; height: 100%; object-fit: cover }
   .kora-best h3 {
-    font: 700 clamp(16px, 1.65vw, 30px)/1.15 Arial, sans-serif;
+    font: 700 clamp(16px, 1.65vw, 30px)/1.15 var(--font-body--family);
     letter-spacing: -.045em;
     color: inherit;
     margin: 14px 0 5px;
@@ -119,11 +119,11 @@
   .kora-best-action product-form-component { width: 44px; flex: none }
   .kora-best-action :is(button,a) { pointer-events: auto }
   .kora-best-action .kora-best-add, .kora-best-status {
-    background: #102e18;
+    background: var(--kora-forest);
     color: #fff;
     border-radius: 50px;
     padding: 9px 12px;
-    font: bold 13px/1.2 Arial, sans-serif;
+    font: bold 13px/1.2 var(--font-body--family);
     box-shadow: none;
   }
   .kora-best-action .kora-best-add {
@@ -132,12 +132,12 @@
     min-width: 44px;
     min-height: 44px;
     padding: 0;
-    font: 400 29px/1 Arial, sans-serif;
+    font: 400 29px/1 var(--font-body--family);
     display: grid;
     place-items: center;
     border: none;
   }
-  .kora-best-action .kora-best-add:is(:hover,:focus-visible) { background: #d6e9a8; color: #102e18 }
+  .kora-best-action .kora-best-add:is(:hover,:focus-visible) { background: #d6e9a8; color: var(--kora-forest) }
   @media(max-width:800px) {
     .kora-best-grid { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px }
   }

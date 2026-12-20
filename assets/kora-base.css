@@ -1,0 +1,21 @@
+:root {
+  --kora-cream: #f8f5e9;
+  --kora-forest: #203c2b;
+  --kora-matcha: #a8bc75;
+  --kora-butter: #f5df8b;
+  --kora-pink: #f4c3d2;
+  --kora-lavender: #d5c7ed;
+  --kora-peach: #f5c5a5;
+  --kora-ivory: #f5efe4;
+  --kora-paper: #fffdf8;
+  --kora-gutter: clamp(16px, 5vw, 104px);
+  --kora-space: clamp(32px, 4vw, 76px);
+  --kora-radius: clamp(12px, 1.2vw, 22px);
+  --kora-title: 700 clamp(30px, 4vw, 74px)/1.04 var(--font-heading--family);
+}
+
+:is(.kora-shop, .kora-best) :focus-visible {
+  outline: 3px solid var(--kora-forest);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--kora-paper);
+}

@@ -11,10 +11,10 @@
   "current": {
     "logo_height": 36,
     "logo_height_mobile": 28,
-    "type_body_font": "inter_n4",
-    "type_subheading_font": "inter_n5",
-    "type_heading_font": "inter_n7",
-    "type_accent_font": "inter_n7",
+    "type_body_font": "dm_sans_n4",
+    "type_subheading_font": "dm_sans_n5",
+    "type_heading_font": "space_grotesk_n7",
+    "type_accent_font": "space_grotesk_n7",
     "type_size_paragraph": "14",
     "type_line_height_paragraph": "body-loose",
     "type_font_h1": "heading",
@@ -64,7 +64,7 @@
     "currency_code_enabled_product_cards": false,
     "currency_code_enabled_cart_items": false,
     "product_corner_radius": 0,
-    "card_corner_radius": 4,
+    "card_corner_radius": 14,
     "show_variant_image": false,
     "variant_swatch_width": 34,
     "variant_swatch_height": 34,
@@ -77,11 +77,11 @@
     "palette_input_border": "{{ settings.color_palette.color3 }}",
     "palette_variant_border": "{{ settings.color_palette.color3 }}",
     "color_palette": {
-      "background": "#ffffff",
-      "foreground": "#000000",
-      "color1": "#333333",
-      "color2": "#EEF1EA",
-      "color3": "#DFDFDF"
+      "background": "#f8f5e9",
+      "foreground": "#203c2b",
+      "color1": "#203c2b",
+      "color2": "#dfe7ce",
+      "color3": "#c8cdbd"
     }
   },
   "presets": {
