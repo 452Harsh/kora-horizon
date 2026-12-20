@@ -1,0 +1,7 @@
+{% doc %}
+  Save a product on this browser.
+  @param {product} item - Product
+{% enddoc %}
+{% if item != blank %}
+  <button type="button" class="kr-heart" data-save="{{ item.handle }}" aria-pressed="false" aria-label="Save {{ item.title | escape }}">♡</button>
+{% endif %}

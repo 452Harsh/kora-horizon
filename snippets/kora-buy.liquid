@@ -1,0 +1,12 @@
+{% doc %}
+  Renders a product action using the current Shopify variant.
+  @param {product} item - Product to purchase
+{% enddoc %}
+{% if item.available == false %}
+  <span>Sold out</span>
+{% elsif item.has_only_default_variant and item.selling_plan_groups.size == 0 and item.selected_or_first_available_variant.quantity_rule.min == 1 %}
+  <button class="kr-btn" type="button" data-buy="{{ item.selected_or_first_available_variant.id }}">Add to bag · {{ item.price | money }}</button>
+  <span role="status"></span>
+{% else %}
+  <a class="kr-btn" href="{{ item.url }}">Choose options ↗</a>
+{% endif %}

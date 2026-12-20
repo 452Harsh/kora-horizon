@@ -1,0 +1,14 @@
+{% doc %}
+  List selectable variant prices and media from Shopify.
+  @param {product} item - Product
+{% enddoc %}
+{% for variant in item.variants %}
+  {% if variant.available and item.requires_selling_plan == false and variant.quantity_rule.min == 1 %}
+    {% assign photo = variant.featured_image | default: item.featured_image %}
+    <button type="button" class="kr-pick" data-id="{{ variant.id }}" data-cost="{{ variant.price }}" aria-pressed="false">
+      {% if photo %}{{ photo | image_url: width: 132 | image_tag: loading: 'lazy', alt: '' }}{% else %}<span></span>{% endif %}
+      <span>{{ item.title | escape }}{% unless item.has_only_default_variant %} · {{ variant.title | escape }}{% endunless %}</span>
+      <span>{{ variant.price | money }}</span>
+    </button>
+  {% endif %}
+{% endfor %}
