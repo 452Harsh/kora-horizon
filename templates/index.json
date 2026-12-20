@@ -93,7 +93,7 @@
     },
     "kora_bestsellers": {
       "type": "kora-bestsellers",
-      "settings": { "collection": "bestsellers" }
+      "settings": { "collection": "bestsellers", "heading": "Bestsellers" }
     },
     "product_list_fa6P9H": {
       "disabled": true,
