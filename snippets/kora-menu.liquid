@@ -18,7 +18,7 @@
     </div>
   {% endfor %}
   <a href="{{ collections['matcha-kits'].url | default: routes.all_products_collection_url }}">
-    <img class="kr-wide" src="{{ 'kora-scene-4.jpg' | asset_url }}" width="1536" height="1024" alt="" loading="lazy">
+    {% render 'kora-photo', photo: 'kora-scene-4', class: 'kr-wide', sizes: '30vw' %}
     Shop ritual kits ↗
   </a>
 </div>

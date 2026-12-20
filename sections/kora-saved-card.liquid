@@ -1,7 +1,7 @@
 {% if product %}
   <article class="kr-stack" data-saved-card>
     <a href="{{ product.url }}">
-      {% if product.featured_image %}{{ product.featured_image | image_url: width: 480 | image_tag: loading: 'lazy' }}{% endif %}
+      {% if product.featured_image %}{{ product.featured_image | image_url: width: 480 | image_tag: widths: '240,360,480', sizes: '(max-width:560px) 82vw,420px', loading: 'lazy' }}{% endif %}
       {{ product.title | escape }} · {{ product.price | money }}
     </a>
     <p class="kr-description">{{ product.description | replace: '</p>', ' ' | replace: '<br>', ' ' | strip_html | truncatewords: 45 | escape }}</p>

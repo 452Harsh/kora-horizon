@@ -1,0 +1,24 @@
+{% doc %}
+  Responsive local artwork. Merchant images use image_url and image_tag instead.
+  @param {string} photo - Base filename without extension
+  @param {string} [alt] - Alternative text
+  @param {string} [class] - Image class
+  @param {string} [sizes] - Rendered slot widths
+  @param {boolean} [priority] - Above the fold
+{% enddoc %}
+{% liquid
+  assign small = photo | append: '-sm.webp' | asset_url
+  assign full = photo | append: '.webp' | asset_url
+  assign width = 1536
+  assign height = 1024
+  assign narrow = 720
+  if photo contains 'category'
+    assign width = 900
+    assign height = 900
+    assign narrow = 480
+  endif
+%}
+<img src="{{ small }}" srcset="{{ small }} {{ narrow }}w, {{ full }} {{ width }}w"
+  sizes="{{ sizes | default: '(max-width: 760px) 90vw, 42vw' }}"
+  width="{{ width }}" height="{{ height }}" class="{{ class }}" alt="{{ alt | escape }}"
+  {% if priority %}loading="eager" fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>

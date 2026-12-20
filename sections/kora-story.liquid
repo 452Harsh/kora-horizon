@@ -10,9 +10,9 @@
     {% assign stories = 'Imagine a hillside of green tea at first light. Our story starts with a simple question. How much of that colour can you bring to a cup?|A stone mill turns tea leaves into fine powder. In the bowl, those tiny particles stay suspended as you whisk.|Sift a spoonful into a wide bowl. Add warm water and move the whisk in a small, quick W until a fine foam forms.|Pour over ice or drink straight from the bowl. A quiet few minutes, made your way.' | split: '|' %}
     {% assign photos = '2,3,0,1' | split: ',' %}
     {% for stage in stages %}
-      {% assign file = 'kora-scene-' | append: photos[forloop.index0] | append: '.jpg' %}
+      {% assign file = 'kora-scene-' | append: photos[forloop.index0] %}
       <article class="kr-stack">
-        <img width="1536" height="1024" src="{{ file | asset_url }}" alt="{{ stage }}" loading="lazy">
+        {% render 'kora-photo', photo: file, alt: stage %}
         <h3>{{ stage }}</h3><p>{{ stories[forloop.index0] }}</p>
       </article>
     {% endfor %}

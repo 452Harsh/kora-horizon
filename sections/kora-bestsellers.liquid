@@ -21,7 +21,7 @@
                   {{ item.images[1] | image_url: width: 720 | image_tag: class: 'kr-hover', loading: 'lazy', alt: '' }}
                 {% endif %}
               {% elsif item.handle == 'the-daily-ritual' %}
-                <img src="{{ 'kora-category-3.jpg' | asset_url }}" width="900" height="900" alt="" loading="lazy">
+                {% render 'kora-photo', photo: 'kora-category-3', sizes: '(max-width: 800px) 44vw, 22vw' %}
               {% else %}
                 {{ 'product-1' | placeholder_svg_tag }}
               {% endif %}

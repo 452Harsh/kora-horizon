@@ -25,7 +25,7 @@
       {% if tea.featured_image %}
         {{ tea.featured_image | image_url: width: 1100 | image_tag: widths: '360,540,800,1100', sizes: '(max-width:760px) 90vw,42vw', loading: 'lazy' }}
       {% else %}
-        <img src="{{ 'kora-scene-0.jpg' | asset_url }}" width="1536" height="1024" alt="Whisking a bowl of matcha" loading="lazy">
+        {% render 'kora-photo', photo: 'kora-scene-0', alt: 'Whisking a bowl of matcha' %}
       {% endif %}
       <div class="kr-stack">
         <div class="kr-tag">{{ tea.type | escape }}</div>

@@ -99,7 +99,10 @@
 
         assign featured_media_loading = 'lazy'
         assign featured_media_sizes = 'auto, ' | append: image_sizes
-        if section.index == null or section.index < 5
+        if request.page_type == 'collection' or request.page_type == 'search'
+          # Use native viewport loading and actual rendered card sizes for long result grids.
+          assign featured_media_loading = 'lazy'
+        elsif section.index == null or section.index < 5
           assign featured_media_loading = 'eager'
           assign featured_media_sizes = image_sizes
         endif

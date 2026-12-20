@@ -6,12 +6,12 @@
     <main><div id="stage"><div id="shadow"></div>
       <div id="poster">
         {% if lead.featured_image %}
-          {{ lead.featured_image | image_url: width: 900 | image_tag: widths: '360,540,720,900', sizes: '(max-width:760px) 78vw,40vw', fetchpriority: 'high' }}
+          {{ lead.featured_image | image_url: width: 900 | image_tag: widths: '360,540,720,900', sizes: '(max-width:760px) 64vw,36vw', loading: 'eager', fetchpriority: 'high' }}
         {% else %}
-          <img src="{{ 'kora-category-1.jpg' | asset_url }}" width="900" height="900" alt="Matcha in a ceramic bowl">
+          {% render 'kora-photo', photo: 'kora-category-1', alt: 'Matcha in a ceramic bowl', priority: true %}
         {% endif %}
       </div></div><article><h1>{{ section.settings.heading | escape }}</h1><p data-intro="{{ section.settings.subtitle | escape }}">{{ section.settings.subtitle | escape }}</p><section><small>CHOOSE YOUR FLAVOUR</small><nav aria-label="Choose your flavour"></nav>
-      {% assign item = section.settings.product_1 | default: all_products['ceremonial-matcha'] %}
+      {% assign item = lead %}
       <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}">
         Shop {{ item.title | default: 'Ceremonial Matcha' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
       </a>

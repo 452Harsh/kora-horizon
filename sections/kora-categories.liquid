@@ -10,11 +10,11 @@
       {% liquid
         assign key = 'category_' | append: forloop.index
         assign category = section.settings[key] | default: collections[handle]
-        assign file = 'kora-category-' | append: forloop.index | append: '.jpg'
+        assign file = 'kora-category-' | append: forloop.index
       %}
       <a href="{{ category.url | default: routes.all_products_collection_url }}">
-        {% if forloop.last %}{% assign file = "kora-scene-4.jpg" %}{% endif %}
-        <div><img src="{{ file | asset_url }}" alt="" width="900" height="900" loading="lazy"></div>
+        {% if forloop.last %}{% assign file = "kora-scene-4" %}{% endif %}
+        <div>{% render 'kora-photo', photo: file, sizes: '(max-width: 760px) 45vw, 17vw' %}</div>
         <span>{{ category.title | default: labels[forloop.index0] | escape }} <span aria-hidden="true">↗</span></span>
       </a>
     {% endfor %}

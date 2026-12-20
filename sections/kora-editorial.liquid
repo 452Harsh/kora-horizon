@@ -9,9 +9,9 @@
   {% when 'campaign' %}
     <section class="kr kr-banner kr-stack">
       {% if section.settings.image %}
-        {{ section.settings.image | image_url: width: 1920 | image_tag: loading: 'lazy' }}
+        {{ section.settings.image | image_url: width: 1920 | image_tag: widths: '540,750,960,1280,1536,1920', sizes: '100vw', loading: 'lazy' }}
       {% else %}
-        <img src="{{ 'kora-scene-1.jpg' | asset_url }}" alt="" width="1536" height="1024" loading="lazy">
+        {% render 'kora-photo', photo: 'kora-scene-1', sizes: '100vw' %}
       {% endif %}
       <h2>{{ heading | escape }}</h2>
       <a class="kr-btn" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.cta | escape }} ↗</a>
@@ -24,7 +24,7 @@
         <div class="kr-grid">
           {% for entry in journal.articles limit: 3 %}
             <a href="{{ entry.url }}" class="kr-stack">
-              {% if entry.image %}{{ entry.image | image_url: width: 800 | image_tag: loading: 'lazy' }}{% endif %}
+              {% if entry.image %}{{ entry.image | image_url: width: 800 | image_tag: widths: '300,480,640,800', sizes: '(max-width:760px) 90vw,29vw', loading: 'lazy' }}{% endif %}
               <h3>{{ entry.title | escape }}</h3>
               {{ entry.metafields.custom.prep_time.value | escape }}
             </a>
@@ -33,7 +33,7 @@
         <a href="{{ journal.url }}">All recipes ↗</a>
       {% else %}
         <div class="kr-split">
-          <img src="{{ 'kora-category-2.jpg' | asset_url }}" alt="Iced matcha latte" width="900" height="900" loading="lazy">
+          {% render 'kora-photo', photo: 'kora-category-2', alt: 'Iced matcha latte' %}
           <div class="kr-stack">
             <span class="kr-tag">5 minutes · makes one</span>
             <h3>Iced strawberry matcha latte</h3>
@@ -62,7 +62,7 @@
     </section>
   {% when 'guide' %}
     <section class="kr kr-split" id="guide">
-      <img src="{{ 'kora-scene-0.jpg' | asset_url }}" alt="Whisking tea in a ceramic bowl" width="1536" height="1024" loading="lazy">
+      {% render 'kora-photo', photo: 'kora-scene-0', alt: 'Whisking tea in a ceramic bowl' %}
       <div class="kr-stack">
         <h2>{{ heading | escape }}</h2>
         <ol><li>Sift a teaspoon of matcha into your bowl.</li><li>Add 60 ml of warm water.</li><li>Whisk in a quick W until smooth.</li><li>Sip as it is or finish with milk.</li></ol>

@@ -59,6 +59,8 @@
     assign fetch_priority = null
     if is_main_product_media
       assign fetch_priority = 'high'
+    elsif loading == blank and request.page_type == 'product'
+      assign loading = 'lazy'
     endif
     assign focal_point_style = '--focal-point: ' | append: media.presentation.focal_point | append: ';'
   %}

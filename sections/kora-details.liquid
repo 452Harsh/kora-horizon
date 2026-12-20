@@ -16,8 +16,8 @@
         <span>{{ collection.all_products_count }} {{ collection.all_products_count | pluralize: 'product', 'products' }}</span>
       </div>
       {% assign photo = collection.image %}
-      {% if photo %}{{ photo | image_url: width: 1050 | image_tag: class: 'kr-wide', fetchpriority: 'high' }}
-      {% else %}<img class="kr-wide" src="{{ 'kora-scene-0.jpg' | asset_url }}" alt="Preparing a bowl of tea" width="1536" height="1024">{% endif %}
+      {% if photo %}{{ photo | image_url: width: 1050 | image_tag: widths: '360,540,720,900,1050', sizes: '(max-width:760px) 90vw,42vw', class: 'kr-wide', fetchpriority: 'high' }}
+      {% else %}{% render 'kora-photo', photo: 'kora-scene-0', class: 'kr-wide', alt: 'Preparing a bowl of tea', priority: true %}{% endif %}
     </div>
   {% when 'product' %}
     <section class="kr kr-split">
@@ -72,7 +72,7 @@
       {% if blog.articles.first %}
         {% assign lead = blog.articles.first %}
         <div class="kr-split">
-          {% if lead.image %}{{ lead.image | image_url: width: 1000 | image_tag: class: 'kr-wide' }}{% endif %}
+          {% if lead.image %}{{ lead.image | image_url: width: 1000 | image_tag: widths: '360,540,720,1000', sizes: '(max-width:760px) 90vw,42vw', loading: 'lazy', class: 'kr-wide' }}{% endif %}
           <div class="kr-stack"><span class="kr-tag">Featured</span><h2>{{ lead.title | escape }}</h2><a class="kr-btn" href="{{ lead.url }}">Read the story ↗</a></div>
         </div>
       {% endif %}
