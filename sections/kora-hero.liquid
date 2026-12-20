@@ -1,0 +1,70 @@
+<kora-hero data-library="{{ 'kora-three.js' | asset_url }}" data-ingredients="{{ 'kora-ingredients.png' | asset_url }}">
+  <a href="{{ routes.all_products_collection_url }}">{{ section.settings.heading | escape }} — Shop all</a>
+  <template>
+    <style>{{ 'kora-hero.css' | inline_asset_content }}</style>
+    <main><div id="stage"><div id="shadow"></div></div><article><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.subtitle | escape }}</p><section><small>CHOOSE YOUR FLAVOUR</small><nav aria-label="Choose your flavour"></nav>
+      {% assign item = section.settings.product_1 | default: all_products['ceremonial-matcha'] %}
+      <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}">
+        Shop {{ item.title | default: 'Ceremonial Matcha' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
+      </a>
+      {% assign item = section.settings.product_2 | default: all_products['strawberry-cloud'] %}
+      <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}" hidden>
+        Shop {{ item.title | default: 'Strawberry Cloud' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
+      </a>
+      {% assign item = section.settings.product_3 | default: all_products['vanilla-dream'] %}
+      <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}" hidden>
+        Shop {{ item.title | default: 'Vanilla Dream' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
+      </a>
+      {% assign item = section.settings.product_4 | default: all_products['coconut-bliss'] %}
+      <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}" hidden>
+        Shop {{ item.title | default: 'Coconut Bliss' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
+      </a>
+</section></article><slot hidden></slot></main>
+<footer><div id="count"></div><div id="line"><div id="fill"></div></div><div class="row"><button type="button" aria-label="Previous flavour" id="prev">←</button><button type="button" aria-label="Pause" id="pause">Ⅱ</button><button type="button" aria-label="Next flavour" id="next">→</button></div></footer>
+  </template>
+</kora-hero>
+<script type="module" src="{{ 'kora-hero.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "KŌRA 3D hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Better mornings start green."
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Japanese matcha, from the first whisk to the last sip."
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Ceremonial Matcha"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Strawberry Cloud"
+    },
+    {
+      "type": "product",
+      "id": "product_3",
+      "label": "Vanilla Dream"
+    },
+    {
+      "type": "product",
+      "id": "product_4",
+      "label": "Coconut Bliss"
+    }
+  ],
+  "presets": [
+    {
+      "name": "KŌRA 3D hero"
+    }
+  ]
+}
+{% endschema %}

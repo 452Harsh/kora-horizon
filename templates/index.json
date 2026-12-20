@@ -9,7 +9,9 @@
  */
 {
   "sections": {
+    "kora_hero": { "type": "kora-hero" },
     "hero_jVaWmY": {
+      "disabled": true,
       "type": "hero",
       "blocks": {
         "text_YLPk4p": {
@@ -276,6 +278,7 @@
     }
   },
   "order": [
+    "kora_hero",
     "hero_jVaWmY",
     "product_list_fa6P9H"
   ]
