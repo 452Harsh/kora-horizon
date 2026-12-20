@@ -57,7 +57,7 @@
 
     # image_tag leaves out nil attributes, and auto is the browser default anyway
     assign fetch_priority = null
-    if is_main_product_media
+    if is_main_product_media and loading != 'lazy'
       assign fetch_priority = 'high'
     elsif loading == blank and request.page_type == 'product'
       assign loading = 'lazy'

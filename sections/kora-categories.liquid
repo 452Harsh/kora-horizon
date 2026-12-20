@@ -13,8 +13,12 @@
         assign file = 'kora-category-' | append: forloop.index
       %}
       <a href="{{ category.url | default: routes.all_products_collection_url }}">
-        {% if forloop.last %}{% assign file = "kora-scene-4" %}{% endif %}
-        <div>{% render 'kora-photo', photo: file, sizes: '(max-width: 760px) 45vw, 17vw' %}</div>
+        {% assign slot = '(max-width: 900px) 45vw, 17vw' %}
+        {% if forloop.last %}
+          {% assign file = "kora-scene-4" %}
+          {% assign slot = '(max-width: 900px) 90vw, 17vw' %}
+        {% endif %}
+        <div>{% render 'kora-photo', photo: file, sizes: slot %}</div>
         <span>{{ category.title | default: labels[forloop.index0] | escape }} <span aria-hidden="true">↗</span></span>
       </a>
     {% endfor %}

@@ -99,13 +99,17 @@
 
         assign featured_media_loading = 'lazy'
         assign featured_media_sizes = 'auto, ' | append: image_sizes
-        if request.page_type == 'collection' or request.page_type == 'search'
-          # Use native viewport loading and actual rendered card sizes for long result grids.
-          assign featured_media_loading = 'lazy'
-        elsif section.index == null or section.index < 5
-          assign featured_media_loading = 'eager'
-          assign featured_media_sizes = image_sizes
+        # Use viewport loading for grids and cart suggestions, even in early sections.
+        assign is_results_grid = false
+        if request.page_type == 'collection' or request.page_type == 'search' or request.page_type == 'cart'
+          assign is_results_grid = true
         endif
+        unless is_results_grid
+          if section.index == null or section.index < 5
+            assign featured_media_loading = 'eager'
+            assign featured_media_sizes = image_sizes
+          endif
+        endunless
 
         # The class differs per media only by media_type; the base template and the
         # constrain-height suffix are the same for every slide, so build them once.
