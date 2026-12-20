@@ -139,19 +139,31 @@ class MatchaFinder extends HTMLElement {
   }
 }
 
-function hearts(){
+function hearts(root = document){
   const handles=saved();
-  list(document,'[data-save]').forEach(b=>{
+  list(root,'[data-save]').forEach(b=>{
     const active=handles.includes(b.dataset.save);
+    if (b.getAttribute('aria-pressed') === String(active) && b.textContent === (active?'♥':'♡')) return;
     b.textContent=active?'♥':'♡';
     b.setAttribute('aria-pressed',String(active));
   });
 }
 
+// Coalesce overlapping requests, without persisting prices or availability.
+const pendingCards = new Map();
 async function fetchCard(handle) {
+  if (!pendingCards.has(handle)) {
+    pendingCards.set(handle, requestCard(handle).finally(() => pendingCards.delete(handle)));
+  }
+  return (await pendingCards.get(handle))?.cloneNode(true);
+}
+
+async function requestCard(handle) {
   const response = await fetch(base+'products/'+encodeURIComponent(handle)+'?section_id=kora-saved-card');
   if (!response.ok) throw new Error('Unavailable');
-  const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+  const fragment = document.createElement('template');
+  fragment.innerHTML = await response.text();
+  const doc = fragment.content;
   return doc.querySelector('[data-saved-card]');
 }
 
@@ -169,7 +181,12 @@ async function preview(handle){
 }
 
 class LocalProducts extends HTMLElement {
-  async connectedCallback(){
+  disconnectedCallback(){
+    this.observer?.disconnect();
+    this.token = null;
+  }
+  connectedCallback(){
+    this.observer?.disconnect();
     if(this.closest('dialog:not([open])'))return;
     const token=this.token=Symbol();
     const recent=this.hasAttribute('data-recent');
@@ -182,11 +199,32 @@ class LocalProducts extends HTMLElement {
     const grid=this.querySelector('.kr-grid');
     grid.textContent=handles.length?'Loading…':'Your wishlist is empty. Tap a heart to save a favourite.';
     if(!handles.length)return;
-    const cards = await Promise.all(handles.map(handle => fetchCard(handle).catch(()=>null)));
-    if(token!==this.token)return;
-    grid.replaceChildren(...cards.filter(Boolean));
-    if(!grid.children.length)grid.textContent='Products unavailable. Please try again later.';
-    hearts();
+    if (!recent || !('IntersectionObserver' in window)) {
+      this.load(handles, grid, token);
+      return;
+    }
+    this.observer = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      this.load(handles, grid, token);
+    }, {rootMargin:'500px'});
+    this.observer.observe(this);
+  }
+  async load(handles, grid, token) {
+    // Bound concurrency even when a wishlist contains 24 products.
+    let shown = false;
+    for (let i=0; i<handles.length; i+=4) {
+      const batch = handles.slice(i,i+4);
+      const cards = await Promise.all(batch.map(handle => fetchCard(handle).catch(()=>null)));
+      if (token !== this.token || this.closest('dialog:not([open])')) return;
+      const available = cards.filter(Boolean);
+      if (!available.length) continue;
+      if (!shown) grid.replaceChildren();
+      grid.append(...available);
+      shown = true;
+      hearts(grid);
+    }
+    if (!shown) grid.textContent='Products unavailable. Please try again later.';
   }
 }
 
@@ -225,15 +263,22 @@ document.addEventListener('click',e=>{
     b.setAttribute('aria-label',b.parentElement.hasAttribute('data-paused')?'Play':'Pause');
   }
 });
+function requestHoverImage(event) {
+  const template = event.target.closest?.('.kora-best-link')?.querySelector('template[data-hover-image]');
+  if (template) template.replaceWith(template.content);
+}
+document.addEventListener('pointerover', requestHoverImage, { passive:true });
+document.addEventListener('focusin', requestHoverImage);
+
 const motion=new IntersectionObserver(entries=>entries.forEach(e=>e.target.toggleAttribute('data-running',e.isIntersecting)));
 function initialise(root){
-  hearts();
+  hearts(root);
   list(root,'.kr-marquee').forEach(el=>motion.observe(el));
 }
 initialise(document);
 document.addEventListener('shopify:section:load',e=>initialise(e.target));
 document.addEventListener('shopify:section:unload',e=>list(e.target,'.kr-marquee').forEach(el=>motion.unobserve(el)));
-window.addEventListener('storage',hearts);
+window.addEventListener('storage',event=>{ if (!event.key || event.key === storageKey) hearts(); });
 
 document.addEventListener('submit',event=>{
   if(!event.target.matches('.email-signup__form'))return;

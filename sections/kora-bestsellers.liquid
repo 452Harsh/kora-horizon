@@ -18,7 +18,9 @@
               {% if item.featured_image %}
                 {{ item.featured_image | image_url: width: 1000 | image_tag: widths: '240, 360, 540, 720, 1000', sizes: '(max-width: 800px) 44vw, 22vw', loading: 'lazy', alt: '' }}
                 {% if item.images.size > 1 %}
-                  {{ item.images[1] | image_url: width: 720 | image_tag: class: 'kr-hover', loading: 'lazy', alt: '' }}
+                  <template data-hover-image>
+                    {{ item.images[1] | image_url: width: 720 | image_tag: widths: '240,360,540,720', sizes: '(max-width:800px) 44vw,22vw', class: 'kr-hover', loading: 'lazy', alt: '' }}
+                  </template>
                 {% endif %}
               {% elsif item.handle == 'the-daily-ritual' %}
                 {% render 'kora-photo', photo: 'kora-category-3', sizes: '(max-width: 800px) 44vw, 22vw' %}

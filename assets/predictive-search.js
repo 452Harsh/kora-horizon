@@ -75,7 +75,8 @@ class PredictiveSearchComponent extends Component {
       this.addEventListener('click', this.#handleModalClick, { signal });
     }
 
-    if (RecentlyViewed.getProducts().length > 0) {
+    // Dialog searches already hydrate on first open. Keep inline search eager.
+    if (!dialog && RecentlyViewed.getProducts().length > 0) {
       requestIdleCallback(() => {
         this.#loadEmptyState();
       });
@@ -140,7 +141,8 @@ class PredictiveSearchComponent extends Component {
   #loadEmptyState() {
     if (this.#emptyStateLoaded) return;
     this.#emptyStateLoaded = true;
-    this.resetSearch(false);
+    // Start before typing, so a deferred reset cannot erase the first keystroke.
+    if (!this.refs.searchInput.value) this.#resetSearch();
   }
 
   get #allResultsItems() {
@@ -455,6 +457,7 @@ class PredictiveSearchComponent extends Component {
       .parseFromString(emptySectionMarkup, 'text/html')
       .querySelector('.predictive-search-empty-section');
 
+    if (abortController.signal.aborted || searchInput.value) return;
     if (!parsedEmptySectionMarkup) throw new Error('No empty section markup found');
 
     /** This needs to be awaited and not .then so the DOM is already morphed
@@ -480,7 +483,7 @@ class PredictiveSearchComponent extends Component {
       collectionElement.prepend(...recentlyViewedProductsHtml.children);
     }
 
-    if (abortController.signal.aborted) return;
+    if (abortController.signal.aborted || searchInput.value) return;
 
     morph(predictiveSearchResults, parsedEmptySectionMarkup);
     this.#resetScrollPositions();
