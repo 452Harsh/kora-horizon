@@ -91,7 +91,12 @@
         "padding-block-end": 72
       }
     },
+    "kora_bestsellers": {
+      "type": "kora-bestsellers",
+      "settings": { "collection": "bestsellers" }
+    },
     "product_list_fa6P9H": {
+      "disabled": true,
       "type": "product-list",
       "blocks": {
         "static-header": {
@@ -281,6 +286,7 @@
   "order": [
     "kora_hero",
     "kora_categories",
+    "kora_bestsellers",
     "hero_jVaWmY",
     "product_list_fa6P9H"
   ]

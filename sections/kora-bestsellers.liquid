@@ -1,0 +1,159 @@
+{% assign featured = section.settings.collection | default: collections['bestsellers'] %}
+{% if featured.products_count > 0 %}
+  {% render 'add-to-cart-button-styles' %}
+  {% render 'fly-to-cart-styles' %}
+  <section class="kora-best" aria-labelledby="best-{{ section.id }}">
+    <header>
+      <h2 id="best-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <a href="{{ featured.url }}">View all ↗</a>
+    </header>
+    <div class="kora-best-grid">
+      {% for item in featured.products limit: 4 %}
+        {% assign variant = item.selected_or_first_available_variant %}
+        <article>
+          <a href="{{ item.url }}" class="kora-best-link">
+            <div class="kora-best-photo">
+              {% if item.featured_image %}
+                {{ item.featured_image | image_url: width: 1000 | image_tag: widths: '240, 360, 540, 720, 1000', sizes: '(max-width: 800px) 44vw, 22vw', loading: 'lazy', alt: '' }}
+              {% elsif item.handle == 'the-daily-ritual' %}
+                <img src="{{ 'kora-category-3.jpg' | asset_url }}" width="900" height="900" alt="" loading="lazy">
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag }}
+              {% endif %}
+            </div>
+            <h3>{{ item.title | escape }}</h3>
+            <span class="kora-best-price">
+              {% if item.price_varies %}From {% endif %}{{ item.price | money }}
+              {% if item.compare_at_price > item.price and item.price_varies == false %}
+                <s>{{ item.compare_at_price | money }}</s>
+              {% endif %}
+            </span>
+          </a>
+          <div class="kora-best-action">
+            {% if item.available == false %}
+              <span class="kora-best-status">Sold out</span>
+            {% elsif item.variants.size > 1 or item.selling_plan_groups.size > 0 or variant.quantity_rule.min > 1 %}
+              <a class="kora-best-status" href="{{ item.url }}">Choose options</a>
+            {% else %}
+              {% assign form_id = 'KoraAdd-' | append: section.id | append: '-' | append: item.id %}
+              <product-form-component data-product-id="{{ item.id }}" data-section-id="{{ section.id }}" on:submit="/handleSubmit">
+                <span class="visually-hidden" ref="liveRegion" role="status" aria-live="polite"></span>
+                {% form 'product', item, id: form_id, data-type: 'add-to-cart-form' %}
+                  <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+                  <input type="hidden" name="quantity" value="1">
+                  {% capture label %}
+                    <span aria-hidden="true">+</span>
+                    <span class="visually-hidden">Add {{ item.title | escape }} to cart</span>
+                  {% endcapture %}
+                  {% render 'add-to-cart-button', product: item, can_add_to_cart: true, add_to_cart_text: label, show_icon: false, class: 'kora-best-add' %}
+                {% endform %}
+              </product-form-component>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% elsif request.design_mode %}
+  <p>Select a collection with available products in KŌRA Bestsellers.</p>
+{% endif %}
+
+{% stylesheet %}
+  .kora-best {
+    background: #faf6eb;
+    color: #102e18;
+    padding: 20px 5% clamp(48px, 6vw, 96px);
+    font-family: Arial, sans-serif;
+  }
+  .kora-best header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: clamp(20px, 2vw, 36px);
+  }
+  .kora-best h2 {
+    color: inherit;
+    margin: 0;
+    font: 900 clamp(32px, 4vw, 74px)/1 Arial, sans-serif;
+    letter-spacing: -.06em;
+  }
+  .kora-best header a {
+    color: inherit;
+    font-size: clamp(13px, 1.1vw, 18px);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .kora-best-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 26px 1.4vw;
+  }
+  .kora-best article { position: relative }
+  .kora-best-link { display: block; color: inherit; text-decoration: none }
+  .kora-best-photo {
+    overflow: hidden;
+    border-radius: 14px;
+    background: #eee4d4;
+    aspect-ratio: 1;
+  }
+  .kora-best-photo :is(img,svg) { width: 100%; height: 100%; object-fit: cover }
+  .kora-best h3 {
+    font: 700 clamp(16px, 1.65vw, 30px)/1.15 Arial, sans-serif;
+    letter-spacing: -.045em;
+    color: inherit;
+    margin: 14px 0 5px;
+  }
+  .kora-best-price { font-size: clamp(15px,1.25vw,22px); font-weight: 500 }
+  .kora-best-price s { margin-left: .4em; opacity: .7 }
+  .kora-best-action {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: clamp(8px,1vw,18px);
+    pointer-events: none;
+  }
+  .kora-best-action product-form-component { width: 44px; flex: none }
+  .kora-best-action :is(button,a) { pointer-events: auto }
+  .kora-best-action .kora-best-add, .kora-best-status {
+    background: #102e18;
+    color: #fff;
+    border-radius: 50px;
+    padding: 9px 12px;
+    font: bold 13px/1.2 Arial, sans-serif;
+    box-shadow: none;
+  }
+  .kora-best-action .kora-best-add {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font: 400 29px/1 Arial, sans-serif;
+    display: grid;
+    place-items: center;
+    border: none;
+  }
+  .kora-best-action .kora-best-add:is(:hover,:focus-visible) { background: #d6e9a8; color: #102e18 }
+  @media(max-width:800px) {
+    .kora-best-grid { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .kora-best-photo img { transition: transform .45s ease }
+    .kora-best-link:is(:hover,:focus-visible) img { transform: scale(1.045) }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "KŌRA Bestsellers",
+  "settings": [
+    {"type":"text","id":"heading","label":"Heading","default":"Bestsellers"},
+    {"type":"collection","id":"collection","label":"Featured collection"}
+  ],
+  "presets": [{"name":"KŌRA Bestsellers"}]
+}
+{% endschema %}
