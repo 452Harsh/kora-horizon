@@ -11,10 +11,14 @@
       {% for item in featured.products limit: 4 %}
         {% assign variant = item.selected_or_first_available_variant %}
         <article>
+          {% render 'kora-heart', item: item %}
           <a href="{{ item.url }}" class="kora-best-link">
             <div class="kora-best-photo">
               {% if item.featured_image %}
                 {{ item.featured_image | image_url: width: 1000 | image_tag: widths: '240, 360, 540, 720, 1000', sizes: '(max-width: 800px) 44vw, 22vw', loading: 'lazy', alt: '' }}
+                {% if item.images.size > 1 %}
+                  {{ item.images[1] | image_url: width: 720 | image_tag: class: 'kr-hover', loading: 'lazy', alt: '' }}
+                {% endif %}
               {% elsif item.handle == 'the-daily-ritual' %}
                 <img src="{{ 'kora-category-3.jpg' | asset_url }}" width="900" height="900" alt="" loading="lazy">
               {% else %}
@@ -22,6 +26,7 @@
               {% endif %}
             </div>
             <h3>{{ item.title | escape }}</h3>
+            <small>{{ item.type | escape }}</small>
             <span class="kora-best-price">
               {% if item.price_varies %}From {% endif %}{{ item.price | money }}
               {% if item.compare_at_price > item.price and item.price_varies == false %}

@@ -59,6 +59,7 @@
     </div>
   </div>
 {% endcapture %}
+{% capture cart_items_children %}{{ cart_items_children }}{% render 'kora-cart' %}{% endcapture %}
 {% render 'cart-items-component', children: cart_items_children, section_id: section.id %}
 
 {% stylesheet %}

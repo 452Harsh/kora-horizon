@@ -21,6 +21,8 @@
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
+    {{ 'kora-store.css' | asset_url | stylesheet_tag }}
+    <script type="module" src="{{ 'kora-store.js' | asset_url }}"></script>
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {{ 'kora-base.css' | asset_url | stylesheet_tag }}
@@ -143,12 +145,33 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
+        {% if request.page_type == 'product' %}
+          <nav class="kr-crumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a> / <a href="{{ routes.all_products_collection_url }}">Shop</a> / {{ product.title | escape }}</nav>
+        {% endif %}
         {{ content_for_layout }}
       </main>
 
       <footer>
         {% sections 'footer-group' %}
+        <nav class="kr-links" aria-label="Discover">
+          <a href="{{ routes.root_url }}#our-story">Our story</a>
+          <a href="{{ routes.root_url }}#recipes">Recipes</a>
+          <a href="{{ routes.root_url }}#matcha-finder">Matcha Finder</a>
+          <a href="{{ routes.root_url }}#faq">Help &amp; returns</a>
+          {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">My account</a>{% endif %}
+          {% for payment in shop.enabled_payment_types %}{{ payment | payment_type_svg_tag }}{% endfor %}
+        </nav>
+        <div class="kr-word" aria-hidden="true">KŌRA</div>
       </footer>
+      <dialog class="kr-dialog" id="kr-wishlist" aria-label="Your wishlist">
+        <div class="kr kr-stack">
+          <form method="dialog"><button>Close ×</button></form>
+          <h2>Your wishlist</h2>
+          <p>Saved on this browser.</p>
+          <local-products style="width:100%"><div class="kr-grid"></div></local-products>
+          <a href="{{ routes.all_products_collection_url }}">Explore matcha ↗</a>
+        </div>
+      </dialog>
     </div>
 
     {% render 'cart-drawer', render_wrapper: true %}

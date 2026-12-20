@@ -93,7 +93,8 @@
         "border_radius": 0,
         "padding-block-start": 48,
         "padding-block-end": 48
-      }
+      },
+      "disabled": true
     },
     "main": {
       "type": "main-collection",
@@ -103,7 +104,7 @@
           "static": true,
           "settings": {
             "enable_filtering": true,
-            "filter_style": "horizontal",
+            "filter_style": "vertical",
             "filter_width": "centered",
             "text_label_case": "default",
             "show_swatch_label": false,
@@ -227,9 +228,14 @@
         "padding-block-start": 0,
         "padding-block-end": 32
       }
+    },
+    "kora_details": {
+      "type": "kora-details",
+      "settings": {}
     }
   },
   "order": [
+    "kora_details",
     "section",
     "main"
   ]

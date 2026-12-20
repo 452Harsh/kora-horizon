@@ -172,10 +172,15 @@
         "padding-block-start": 40,
         "padding-block-end": 40
       }
+    },
+    "kora_details": {
+      "type": "kora-details",
+      "settings": {}
     }
   },
   "order": [
     "search",
+    "kora_details",
     "main"
   ]
 }

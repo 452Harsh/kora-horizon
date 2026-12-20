@@ -90,9 +90,14 @@
         "padding-block-start": 40,
         "padding-block-end": 80
       }
+    },
+    "kora_details": {
+      "type": "kora-details",
+      "settings": {}
     }
   },
   "order": [
-    "section"
+    "section",
+    "kora_details"
   ]
 }

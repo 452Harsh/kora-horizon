@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "panel0": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "faq",
+        "heading": "Frequently asked questions"
+      }
+    }
+  },
+  "order": [
+    "panel0"
+  ]
+}

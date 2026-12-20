@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "panel0": {
+      "type": "kora-finder",
+      "settings": {}
+    }
+  },
+  "order": [
+    "panel0"
+  ]
+}

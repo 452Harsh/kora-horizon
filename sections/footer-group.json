@@ -55,7 +55,7 @@
               "type": "text",
               "name": "t:names.heading",
               "settings": {
-                "text": "<h2>Join our email list</h2>",
+                "text": "<h2>Good things are brewing.</h2>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -80,7 +80,7 @@
               "type": "text",
               "name": "t:names.text",
               "settings": {
-                "text": "<p>Get exclusive deals and early access to new products.</p>",
+                "text": "<p>A little green in your inbox. Sign up for KŌRA recipes, new flavours and marketing emails. Unsubscribe at any time.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",

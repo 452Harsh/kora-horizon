@@ -63,6 +63,7 @@
   {% endif %}
   {{- block.shopify_attributes -}}
 >
+  <button type="button" class="kr-heart" aria-label="Open wishlist" data-wishlist>♡</button>
   {% if shop.customer_accounts_enabled %}
     {% liquid
       assign account_actions_style = ''

@@ -1,0 +1,19 @@
+{
+  "sections": {
+    "panel0": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "guide",
+        "heading": "Your first bowl."
+      }
+    },
+    "panel1": {
+      "type": "kora-finder",
+      "settings": {}
+    }
+  },
+  "order": [
+    "panel0",
+    "panel1"
+  ]
+}

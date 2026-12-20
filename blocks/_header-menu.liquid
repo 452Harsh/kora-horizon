@@ -150,6 +150,10 @@
                     class="mega-menu__grid"
                     data-menu-grid-id="{{ list_id }}"
                   >
+                    {% assign menu_key = link.title | handleize %}
+                    {% if menu_key == 'shop' %}
+                      {% render 'kora-menu', parent: link %}
+                    {% else %}
                     {% render 'mega-menu-list',
                       parent_link: link,
                       id: list_id,
@@ -161,6 +165,7 @@
                       content_aspect_ratio: ratio,
                       image_border_radius: image_border_radius
                     %}
+                    {% endif %}
                   </div>
                 </div>
               </div>

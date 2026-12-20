@@ -269,7 +269,8 @@
         "limit_details_width": false,
         "gap": 48,
         "padding-block-start": 0,
-        "padding-block-end": 0
+        "padding-block-end": 0,
+        "enable_sticky_add_to_cart": true
       }
     },
     "product_recommendations_qggXJq": {
@@ -406,10 +407,28 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "guide": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "guide",
+        "heading": "Your first bowl."
+      }
+    },
+    "recent": {
+      "type": "kora-recent",
+      "settings": {}
+    },
+    "kora_details": {
+      "type": "kora-details",
+      "settings": {}
     }
   },
   "order": [
     "main",
-    "product_recommendations_qggXJq"
+    "kora_details",
+    "guide",
+    "product_recommendations_qggXJq",
+    "recent"
   ]
 }

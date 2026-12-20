@@ -9,8 +9,12 @@
  */
 {
   "sections": {
-    "kora_hero": { "type": "kora-hero" },
-    "kora_categories": { "type": "kora-categories" },
+    "kora_hero": {
+      "type": "kora-hero"
+    },
+    "kora_categories": {
+      "type": "kora-categories"
+    },
     "hero_jVaWmY": {
       "disabled": true,
       "type": "hero",
@@ -93,7 +97,10 @@
     },
     "kora_bestsellers": {
       "type": "kora-bestsellers",
-      "settings": { "collection": "bestsellers", "heading": "Bestsellers" }
+      "settings": {
+        "collection": "bestsellers",
+        "heading": "Meet your new favourites."
+      }
     },
     "product_list_fa6P9H": {
       "disabled": true,
@@ -281,13 +288,81 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "ribbon": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "strip",
+        "heading": "Your daily ritual"
+      }
+    },
+    "flavours": {
+      "type": "kora-flavours",
+      "settings": {}
+    },
+    "story": {
+      "type": "kora-story",
+      "settings": {}
+    },
+    "builder": {
+      "type": "kora-builder",
+      "settings": {}
+    },
+    "finder": {
+      "type": "kora-finder",
+      "settings": {}
+    },
+    "campaign": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "campaign",
+        "heading": "A little moment for yourself."
+      }
+    },
+    "recipes": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "recipes",
+        "heading": "In the kitchen."
+      }
+    },
+    "repeat": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "repeat",
+        "heading": "Ready for another tin?"
+      }
+    },
+    "reviews": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "reviews",
+        "heading": "Rituals worth sharing."
+      }
+    },
+    "faq": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "faq",
+        "heading": "Good to know."
+      }
     }
   },
   "order": [
     "kora_hero",
+    "ribbon",
     "kora_categories",
     "kora_bestsellers",
     "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "product_list_fa6P9H",
+    "flavours",
+    "story",
+    "builder",
+    "finder",
+    "campaign",
+    "recipes",
+    "repeat",
+    "reviews",
+    "faq"
   ]
 }

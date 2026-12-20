@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "panel0": {
+      "type": "kora-story",
+      "settings": {}
+    },
+    "panel1": {
+      "type": "kora-flavours",
+      "settings": {}
+    }
+  },
+  "order": [
+    "panel0",
+    "panel1"
+  ]
+}

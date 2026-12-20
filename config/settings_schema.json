@@ -2117,5 +2117,12 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name":"KŌRA delivery",
+    "settings":[
+      {"type":"checkbox","id":"kora_uk_shipping","label":"Show verified UK delivery progress for all shippable items","default":false},
+      {"type":"number","id":"kora_threshold","label":"Eligible subtotal in pounds","default":45}
+    ]
   }
 ]

@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "panel0": {
+      "type": "kora-editorial",
+      "settings": {
+        "mode": "recipes",
+        "heading": "In the kitchen."
+      }
+    }
+  },
+  "order": [
+    "panel0"
+  ]
+}
