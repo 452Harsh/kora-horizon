@@ -92,6 +92,7 @@
     %}
 
     {% capture children %}
+      {% render 'kora-links', menu: block_settings.menu %}
       {% for link in block_settings.menu.links %}
         <li
           class="menu-list__list-item"

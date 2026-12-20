@@ -6,7 +6,11 @@
     <div class="kr-stack">
       <strong>{% if n == 1 %}Shop matcha{% else %}Discover{% endif %}</strong>
       {% for child in parent.links %}
-        {% if n == 1 and forloop.index > 4 or n == 2 and forloop.index <= 4 %}{% continue %}{% endif %}
+        {% if n == 1 %}
+          {% if forloop.index > 4 %}{% continue %}{% endif %}
+        {% elsif forloop.index <= 4 %}
+          {% continue %}
+        {% endif %}
         <a href="{{ child.url }}">{{ child.title | escape }}</a>
         {% for sub in child.links %}<a href="{{ sub.url }}">{{ sub.title | escape }}</a>{% endfor %}
       {% endfor %}

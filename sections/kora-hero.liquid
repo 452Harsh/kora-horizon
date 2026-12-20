@@ -1,8 +1,16 @@
-<kora-hero data-library="{{ 'kora-three.js' | asset_url }}" data-ingredients="{{ 'kora-ingredients.png' | asset_url }}">
+{% assign lead = section.settings.product_1 | default: all_products['ceremonial-matcha'] %}
+<kora-hero data-motion="{{ section.settings.motion }}" data-library="{{ 'kora-three.js' | asset_url }}" data-ingredients="{{ 'kora-ingredients.png' | asset_url }}">
   <a href="{{ routes.all_products_collection_url }}">{{ section.settings.heading | escape }} — Shop all</a>
   <template>
     <style>{{ 'kora-hero.css' | inline_asset_content }}</style>
-    <main><div id="stage"><div id="shadow"></div></div><article><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.subtitle | escape }}</p><section><small>CHOOSE YOUR FLAVOUR</small><nav aria-label="Choose your flavour"></nav>
+    <main><div id="stage"><div id="shadow"></div>
+      <div id="poster">
+        {% if lead.featured_image %}
+          {{ lead.featured_image | image_url: width: 900 | image_tag: widths: '360,540,720,900', sizes: '(max-width:760px) 78vw,40vw', fetchpriority: 'high' }}
+        {% else %}
+          <img src="{{ 'kora-category-1.jpg' | asset_url }}" width="900" height="900" alt="Matcha in a ceramic bowl">
+        {% endif %}
+      </div></div><article><h1>{{ section.settings.heading | escape }}</h1><p data-intro="{{ section.settings.subtitle | escape }}">{{ section.settings.subtitle | escape }}</p><section><small>CHOOSE YOUR FLAVOUR</small><nav aria-label="Choose your flavour"></nav>
       {% assign item = section.settings.product_1 | default: all_products['ceremonial-matcha'] %}
       <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}">
         Shop {{ item.title | default: 'Ceremonial Matcha' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
@@ -19,8 +27,9 @@
       <a class="offer" href="{{ item.url | default: routes.all_products_collection_url }}" hidden>
         Shop {{ item.title | default: 'Coconut Bliss' | escape }}{% if item != blank %} · {{ item.price | money }}{% endif %} ↗
       </a>
+<a class="finder" href="{{ routes.root_url }}#matcha-finder">Find your flavour ↗</a>
 </section></article><slot hidden></slot></main>
-<footer><div id="count"></div><div id="line"><div id="fill"></div></div><div class="row"><button type="button" aria-label="Previous flavour" id="prev">←</button><button type="button" aria-label="Pause" id="pause">Ⅱ</button><button type="button" aria-label="Next flavour" id="next">→</button></div></footer>
+<footer hidden><div id="count"></div><div id="line"><div id="fill"></div></div><div class="row"><button type="button" aria-label="Previous flavour" id="prev">←</button><button type="button" aria-label="Pause" id="pause">Ⅱ</button><button type="button" aria-label="Next flavour" id="next">→</button></div></footer>
   </template>
 </kora-hero>
 <script type="module" src="{{ 'kora-hero.js' | asset_url }}"></script>
@@ -28,6 +37,7 @@
 {
   "name": "KŌRA 3D hero",
   "settings": [
+    {"type":"checkbox","id":"motion","label":"Enable interactive 3D","default":true},
     {
       "type": "text",
       "id": "heading",
@@ -38,7 +48,7 @@
       "type": "text",
       "id": "subtitle",
       "label": "Subtitle",
-      "default": "Japanese matcha, from the first whisk to the last sip."
+      "default": "Discover vibrant matcha, delicious flavours and little rituals that make every day feel better."
     },
     {
       "type": "product",

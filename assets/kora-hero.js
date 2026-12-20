@@ -1,9 +1,11 @@
 async function renderHero(host, root) {
   const T = await import(new URL(host.dataset.library, document.baseURI).href);
+  const instance = root.querySelector("main");
   let visible = true;
   const visibility = new IntersectionObserver((entries) => visible = entries[0].isIntersecting);
   visibility.observe(host);
   const $ = (q) => root.querySelector(q), F = [["Original", "#bbd339", "#d6e9a8", "Ceremonial Matcha"], ["Strawberry", "#ff9ca9", "#ffd1cf", "Strawberry Cloud"], ["Vanilla", "#ffdc59", "#ffebaa", "Vanilla Dream"], ["Coconut", "#fff6de", "#bde4dd", "Coconut Bliss"]], stage = $("#stage"), scene = new T.Scene(), cam = new T.OrthographicCamera(-4, 4, 3, -3, 0.1, 50), r = new T.WebGLRenderer({ alpha: true, antialias: true });
+  r.domElement.hidden = true;
   stage.append(r.domElement);
   cam.position.z = 10;
   function size() {
@@ -136,7 +138,7 @@ ${metal ? "outgoingLight*=.48+1.6*pow(abs(nn.y+.18),4.)+2.*strip;" : ""}
   let tea = mesh(tin, mound, new T.MeshLambertMaterial({ color: 7378435, flatShading: true }), 0, 1.31);
   tea.rotation.x = -Math.PI / 2;
   const orbit = group(), dust = [], cols = [], sizes = [];
-  for (let i = 0; i < 48e3; i++) {
+  for (let i = 0; i < (innerWidth < 760 ? 16000 : 48000); i++) {
     let a = rand() * tau, w = 0.125 + 0.65 * rand() ** 5, d = 2.79 + (rand() + rand() - 1) * w * 1.4, cs = Math.cos(a), sn = Math.sin(a);
     let x = d * cs, y = 1.42 * cs + 0.77 * sn + (rand() + rand() - 1) * w + 0.055 * Math.sin(11 * a), z = 2.3 * sn - 1.4;
     if (sn > 0) z -= 2.4 * sn;
@@ -153,7 +155,14 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
 #include <colorspace_fragment>
 }` });
   orbit.add(new T.Points(geo, pm));
-  const atlas = await new T.TextureLoader().loadAsync(host.dataset.ingredients);
+  const atlas = await new T.TextureLoader().loadAsync(host.dataset.ingredients).catch(error => {
+    observer.disconnect();
+    visibility.disconnect();
+    labels.forEach(texture => texture.dispose());
+    scene.traverse(object => {object.geometry?.dispose();object.material?.dispose();});
+    r.dispose();
+    throw error;
+  });
   atlas.colorSpace = T.SRGBColorSpace;
   let sets = F.map((_, k) => [0, 1].map((j) => {
     let tex = atlas.clone();
@@ -178,6 +187,8 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
       cap.color.set(F[k][1]);
       pm.uniforms.tone.value.set([8494597, 14108486, 12814884, 16775391][k]);
       $("#count").textContent = "0" + (k + 1) + "  /  04";
+      const intro = $("article p");
+      intro.textContent = [intro.dataset.intro, "Crushed strawberries, cool milk and a swirl of green. Try this one over ice.", "A soft vanilla finish for slow mornings. Whisk into warm, foamed milk.", "A hint of coconut in every sip. Pour over ice and finish with coconut milk."][k];
       root.querySelectorAll(".offer").forEach((a, i) => a.hidden = i !== k);
       root.querySelectorAll("nav button").forEach((b, i) => b.setAttribute("aria-pressed", i === k));
     }
@@ -238,7 +249,7 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
   };
   let last = performance.now();
   function loop(now) {
-    if (!host.isConnected) {
+    if (!host.isConnected || !instance.isConnected || host.failed) {
       observer.disconnect();
       visibility.disconnect();
       scene.traverse((o) => {
@@ -247,6 +258,7 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
         o.material?.dispose();
       });
       labels.forEach((t) => t.dispose());
+      atlas.dispose();
       r.dispose();
       return;
     }
@@ -272,21 +284,44 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragCol
   size();
   state();
   draw(0);
+  $("#poster").hidden = true;
+  r.domElement.hidden = false;
+  $("footer").hidden = false;
+  r.domElement.addEventListener("webglcontextlost", () => {
+    host.failed = true;
+    showPoster(root);
+  }, { once:true });
   requestAnimationFrame(loop);
+}
+function showPoster(root) {
+  root.querySelector("#poster").hidden = false;
+  root.querySelector("footer").hidden = true;
+  root.querySelector("nav").hidden = true;
+  root.querySelector("small").hidden = true;
+  root.querySelectorAll(".offer").forEach((link,index) => link.hidden = index !== 0);
+  const intro = root.querySelector("article p");
+  intro.textContent = intro.dataset.intro;
+  root.querySelector("canvas")?.remove();
 }
 if (!customElements.get("kora-hero")) {
   customElements.define("kora-hero", class extends HTMLElement {
     connectedCallback() {
-      if (this.shadowRoot) return;
-      const root = this.attachShadow({ mode: "open" });
-      root.append(this.querySelector("template").content.cloneNode(true));
-      renderHero(this, root).catch((error) => {
-        console.warn("K\u014CRA scene unavailable", error);
-        root.querySelector("main").classList.add("static");
-        root.querySelector("footer").hidden = true;
-        root.querySelector("section").hidden = true;
-        root.querySelector("slot").hidden = false;
+      const root = this.shadowRoot || this.attachShadow({mode:"open"});
+      root.replaceChildren(this.querySelector("template").content.cloneNode(true));
+      showPoster(root);
+      if (this.dataset.motion === 'false' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.loader = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.loader.disconnect();
+        renderHero(this,root).then(()=>{
+          if(!this.failed) {
+            root.querySelector("nav").hidden = false;
+            root.querySelector("small").hidden = false;
+          }
+        }).catch(()=>showPoster(root));
       });
+      this.loader.observe(this);
     }
+    disconnectedCallback() {this.loader?.disconnect();}
   });
 }

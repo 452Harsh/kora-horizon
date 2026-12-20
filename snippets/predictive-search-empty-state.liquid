@@ -18,6 +18,11 @@
 >
   {% if load_empty_state %}
     <div class="predictive-search-results__inner">
+      <div class="kr kr-row kr-small">
+        <a href="{{ routes.search_url }}?q=matcha">Matcha</a>
+        <a href="{{ routes.search_url }}?q=whisk">Whisks</a>
+        <a href="{{ routes.search_url }}?q=kit">Kits</a>
+      </div>
       {% liquid
         assign collection = settings.empty_state_collection | default: collections.all
         assign default_title = 'content.search_results_resource_products' | t

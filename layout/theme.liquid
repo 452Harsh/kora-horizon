@@ -18,6 +18,7 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {% render 'kora-breadcrumb' %}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
@@ -163,6 +164,12 @@
         </nav>
         <div class="kr-word" aria-hidden="true">KŌRA</div>
       </footer>
+      <dialog class="kr-dialog" id="kr-preview" aria-label="Quick view">
+        <div class="kr kr-stack">
+          <form method="dialog"><button>Close ×</button></form>
+          <div data-preview-content aria-live="polite"></div>
+        </div>
+      </dialog>
       <dialog class="kr-dialog" id="kr-wishlist" aria-label="Your wishlist">
         <div class="kr kr-stack">
           <form method="dialog"><button>Close ×</button></form>

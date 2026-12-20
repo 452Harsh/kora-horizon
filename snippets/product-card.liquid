@@ -116,6 +116,9 @@
     {{ children }}
   </div>
   {% render 'kora-heart', item: product %}
+  {% if product != blank %}
+    <button class="kr-preview" type="button" data-preview="{{ product.handle }}" aria-label="Quick view {{ product.title | escape }}">Quick view</button>
+  {% endif %}
 </product-card>
 
 {% render 'product-card-styles' %}

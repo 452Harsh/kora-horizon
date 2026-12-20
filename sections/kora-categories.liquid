@@ -1,9 +1,9 @@
-{% assign handles = 'pure-matcha,flavoured-matcha,matcha-kits,culinary-matcha' | split: ',' %}
-{% assign labels = 'Pure Matcha,Flavoured Matcha,Matcha Kits,Culinary Matcha' | split: ',' %}
+{% assign handles = 'pure-matcha,flavoured-matcha,matcha-kits,culinary-matcha,accessories' | split: ',' %}
+{% assign labels = 'Pure Matcha,Flavoured Matcha,Matcha Kits,Culinary Matcha,Accessories' | split: ',' %}
 <section class="kora-shop">
   <header>
     <h2>{{ section.settings.heading | escape }}</h2>
-    <a href="{{ collections['accessories'].url | default: routes.all_products_collection_url }}">Shop accessories ↗</a>
+    <a href="{{ routes.all_products_collection_url }}">Shop all ↗</a>
   </header>
   <div class="kora-shop-grid">
     {% for handle in handles %}
@@ -13,6 +13,7 @@
         assign file = 'kora-category-' | append: forloop.index | append: '.jpg'
       %}
       <a href="{{ category.url | default: routes.all_products_collection_url }}">
+        {% if forloop.last %}{% assign file = "kora-scene-4.jpg" %}{% endif %}
         <div><img src="{{ file | asset_url }}" alt="" width="900" height="900" loading="lazy"></div>
         <span>{{ category.title | default: labels[forloop.index0] | escape }} <span aria-hidden="true">↗</span></span>
       </a>
@@ -43,12 +44,16 @@
   }
   .kora-shop a { color:inherit; font-weight:700; text-decoration:none }
   .kora-shop header a { font-size:clamp(13px,1.1vw,18px); text-decoration:underline; text-underline-offset:4px }
-  .kora-shop-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px 1.4vw }
+  .kora-shop-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:24px 1.4vw }
   .kora-shop-grid a { font-size:clamp(16px,1.7vw,32px); letter-spacing:-.045em; line-height:1.2 }
   .kora-shop-grid div { overflow:hidden; border-radius:var(--kora-radius); margin-bottom:12px }
   .kora-shop-grid img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover }
-  @media(max-width:800px) {
+  .kora-shop-grid a span span {display:inline-block;transition:transform .25s}
+  .kora-shop-grid a:hover span span {transform:translate(2px,-2px)}
+  @media(max-width:900px) {
     .kora-shop-grid { grid-template-columns:repeat(2,1fr); column-gap:12px }
+    .kora-shop-grid a:last-child{grid-column:1/-1}
+    .kora-shop-grid a:last-child img{aspect-ratio:2}
     .kora-shop-grid a { font-size:clamp(14px,3.8vw,22px) }
   }
   @media(prefers-reduced-motion:no-preference) {
@@ -65,7 +70,8 @@
     {"type":"collection","id":"category_1","label":"Matcha bowl"},
     {"type":"collection","id":"category_2","label":"Iced latte"},
     {"type":"collection","id":"category_3","label":"Starter kit"},
-    {"type":"collection","id":"category_4","label":"Matcha cake"}
+    {"type":"collection","id":"category_4","label":"Matcha cake"},
+    {"type":"collection","id":"category_5","label":"Accessories"}
   ],
   "presets":[{"name":"KŌRA categories"}]
 }

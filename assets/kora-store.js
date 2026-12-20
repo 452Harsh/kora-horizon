@@ -57,6 +57,9 @@ class RitualBuilder extends HTMLElement {
       const choice = event.target.closest('[data-id]');
       if (choice) {
         this.picks[this.step] = choice;
+        if(this.step === 1){
+          list(this.panels[2],'[data-id]').forEach(option=>option.hidden=option.dataset.id===choice.dataset.id);
+        }
         list(this.panels[this.step],'[data-id]').forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));
         this.step++;
       } else if (event.target.closest('[data-back]')) {
@@ -101,7 +104,7 @@ class MatchaFinder extends HTMLElement {
       result.hidden=index!==panels.length;
       if(!result.hidden){
         const products=list(result,'[data-profile]');
-        const score=el=>answers.reduce((sum,a,i)=>sum+(el.dataset.profile.split(' ').includes(a)?[3,5,1,2][i]:0),0);
+        const score=el=>answers[0]==="in-bakes" && el.dataset.profile.includes("in-bakes") ? 20 : answers.reduce((sum,a,i)=>sum+(el.dataset.profile.split(' ').includes(a)?[4,5,1,2][i]:0),0);
         products.sort((a,b)=>score(b)-score(a));
         products.forEach((el,i)=>el.hidden=i!==0);
       }
@@ -128,8 +131,29 @@ function hearts(){
   });
 }
 
+async function fetchCard(handle) {
+  const response = await fetch(base+'products/'+encodeURIComponent(handle)+'?section_id=kora-saved-card');
+  if (!response.ok) throw new Error('Unavailable');
+  const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+  return doc.querySelector('[data-saved-card]');
+}
+
+async function preview(handle){
+  const dialog = document.getElementById('kr-preview');
+  const content = dialog.querySelector('[data-preview-content]');
+  dialog.dataset.handle = handle;
+  content.textContent = 'Loading…';
+  dialog.showModal();
+  const card = await fetchCard(handle).catch(()=>null);
+  if(dialog.dataset.handle !== handle)return;
+  if(card)content.replaceChildren(card);
+  else content.textContent = 'Quick view unavailable. Open the product for details.';
+  hearts();
+}
+
 class LocalProducts extends HTMLElement {
   async connectedCallback(){
+    if(this.closest('dialog:not([open])'))return;
     const token=this.token=Symbol();
     const recent=this.hasAttribute('data-recent');
     const key=recent?'kora.recent':storageKey;
@@ -141,15 +165,7 @@ class LocalProducts extends HTMLElement {
     const grid=this.querySelector('.kr-grid');
     grid.textContent=handles.length?'Loading…':'Your wishlist is empty. Tap a heart to save a favourite.';
     if(!handles.length)return;
-    const cards=await Promise.all(handles.map(async handle=>{
-      try{
-        const url=base+'products/'+encodeURIComponent(handle);
-        const res=await fetch(url+'?section_id=kora-saved-card');
-        if(!res.ok)return;
-        const doc=new DOMParser().parseFromString(await res.text(),'text/html');
-        return doc.querySelector('[data-saved-card]');
-      }catch{return null;}
-    }));
+    const cards = await Promise.all(handles.map(handle => fetchCard(handle).catch(()=>null)));
     if(token!==this.token)return;
     grid.replaceChildren(...cards.filter(Boolean));
     if(!grid.children.length)grid.textContent='Products unavailable. Please try again later.';
@@ -163,6 +179,7 @@ for(const [tag,component] of [['ritual-builder',RitualBuilder],['matcha-finder',
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
+  if(b.dataset.preview)preview(b.dataset.preview);
   if(b.dataset.buy)add(b,[b.dataset.buy]);
   if(b.hasAttribute('data-wishlist')){
     const dialog=document.getElementById('kr-wishlist');
@@ -171,10 +188,14 @@ document.addEventListener('click',e=>{
   }
   if(b.dataset.save){
     const current=saved(),handle=b.dataset.save;
+    if(!current.includes(handle) && current.length >= 24){
+      window.alert('Your wishlist holds 24 products. Remove one to save another.');
+      return;
+    }
     const updated=current.includes(handle)?current.filter(h=>h!==handle):[handle,...current];
     try{localStorage.setItem(storageKey,JSON.stringify(updated));}catch{b.textContent='!';return;}
     hearts();
-    if(b.closest('dialog'))b.closest('local-products').connectedCallback();
+    if(b.closest('#kr-wishlist'))b.closest('local-products').connectedCallback();
   }
   if(b.dataset.flavour){
     const area=b.closest('[data-flavours]');

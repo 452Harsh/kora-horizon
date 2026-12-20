@@ -106,9 +106,7 @@
           {%- comment -%}
             Handle menus with fewer than 3 levels of links
           {%- endcomment -%}
-          {% unless linklist.links contains 'Matcha Finder' %}
-            <li><a class="menu-drawer__menu-item" href="{{ routes.root_url }}#matcha-finder">Matcha Finder</a></li>
-          {% endunless %}
+          {% render 'kora-links', menu: linklist, mobile: true %}
           {% if linklist.levels < 3 %}
             {% assign first_accordion_open = false %}
             {% assign animation_index = 0 %}

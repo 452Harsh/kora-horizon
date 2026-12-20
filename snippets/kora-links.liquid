@@ -1,0 +1,16 @@
+{% doc %}
+  @param {object} menu - Current Shopify menu
+  @param {boolean} [mobile] - Use drawer styling
+{% enddoc %}
+{% assign titles = menu.links | map: 'title' | join: '|' | downcase %}
+{% assign extras = 'Matcha Finder,Recipes,Our Story' | split: ',' %}
+{% for label in extras %}
+  {% assign key = label | downcase %}
+  {% unless titles contains key %}
+    <li class="{% if mobile %}menu-drawer__list-item--flat{% else %}menu-list__list-item{% endif %}">
+      <a href="{{ routes.root_url }}#{{ label | handleize }}" class="{% if mobile %}menu-drawer__menu-item{% else %}menu-list__link{% endif %}">
+        <span class="menu-list__link-title">{{ label }}</span>
+      </a>
+    </li>
+  {% endunless %}
+{% endfor %}

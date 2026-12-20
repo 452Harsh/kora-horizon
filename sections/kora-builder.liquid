@@ -11,7 +11,8 @@
     <progress aria-label="Bundle step" max="4" value="1"></progress>
     <div class="kr-stack" data-step>
       <h3 tabindex="-1">Choose your matcha</h3>
-      {% assign teas = collections['pure-matcha'].products | concat: collections['flavoured-matcha'].products %}
+      {% assign teas = collections['pure-matcha'].products %}
+      {% if collections['flavoured-matcha'] != blank %}{% assign teas = teas | concat: collections['flavoured-matcha'].products %}{% endif %}
       {% if section.settings.teas != blank %}{% assign teas = section.settings.teas.products %}{% endif %}
       {% for tea in teas %}{% render 'kora-choices', item: tea %}{% endfor %}
     </div>
