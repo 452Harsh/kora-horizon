@@ -1,0 +1,7 @@
+<local-products class="kr kr-stack" data-recent data-current="{{ product.handle }}" hidden>
+  <h2>{{ section.settings.heading | escape }}</h2>
+  <div class="kr-grid"></div>
+</local-products>
+{% schema %}
+{"name":"Recently viewed","settings":[{"type":"text","id":"heading","label":"Heading","default":"Recently viewed"}]}
+{% endschema %}

@@ -1,0 +1,29 @@
+{% if cart != empty %}
+  <div class="kr kr-small kr-stack">
+    {% if settings.kora_uk_shipping and localization.country.iso_code == 'GB' and cart.currency.iso_code == 'GBP' and cart.requires_shipping %}
+      {% assign threshold = settings.kora_threshold | times: 100 %}
+      {% assign remaining = threshold | minus: cart.total_price %}
+      {% if remaining > 0 %}
+        <span>{{ remaining | money }} to the UK delivery threshold</span>
+      {% else %}
+        <span>UK threshold reached. Check your address at checkout for eligibility.</span>
+      {% endif %}
+      <progress aria-label="UK delivery" max="{{ threshold }}" value="{{ cart.total_price | at_most: threshold }}"></progress>
+    {% endif %}
+    {% assign in_bag = cart.items | map: 'product_id' %}
+    {% for extra in collections.accessories.products %}
+      {% if extra.available and extra.has_only_default_variant %}
+        {% unless in_bag contains extra.id %}
+          <b>Complete your ritual</b>
+          <div class="kr-row">
+            {% if extra.featured_image %}{{ extra.featured_image | image_url: width: 120 | image_tag: loading: 'lazy' }}{% endif %}
+            <a href="{{ extra.url }}">{{ extra.title | escape }}</a>
+            {% render 'kora-buy', item: extra %}
+          </div>
+          {% break %}
+        {% endunless %}
+      {% endif %}
+    {% endfor %}
+    <div class="kr-row"><a href="{{ routes.cart_url }}">View bag</a><a href="{{ routes.all_products_collection_url }}">Continue shopping</a></div>
+  </div>
+{% endif %}

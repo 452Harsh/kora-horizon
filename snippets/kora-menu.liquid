@@ -1,0 +1,20 @@
+{% doc %}
+  @param {link} parent - Shop menu
+{% enddoc %}
+<div class="kr kr-mega">
+  {% for n in (1..2) %}
+    <div class="kr-stack">
+      <strong>{% if n == 1 %}Shop matcha{% else %}Discover{% endif %}</strong>
+      {% for child in parent.links %}
+        {% if n == 1 and forloop.index > 4 or n == 2 and forloop.index <= 4 %}{% continue %}{% endif %}
+        <a href="{{ child.url }}">{{ child.title | escape }}</a>
+        {% for sub in child.links %}<a href="{{ sub.url }}">{{ sub.title | escape }}</a>{% endfor %}
+      {% endfor %}
+      {% if n == 2 %}<a href="{{ routes.root_url }}#matcha-finder">Matcha Finder ↗</a>{% endif %}
+    </div>
+  {% endfor %}
+  <a href="{{ collections['matcha-kits'].url | default: routes.all_products_collection_url }}">
+    <img class="kr-wide" src="{{ 'kora-scene-4.jpg' | asset_url }}" width="1536" height="1024" alt="" loading="lazy">
+    Shop ritual kits ↗
+  </a>
+</div>

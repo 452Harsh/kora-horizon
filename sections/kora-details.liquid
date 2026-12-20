@@ -1,0 +1,88 @@
+{% case request.page_type %}
+  {% when 'collection' %}
+    {% assign tone = 'ivory' %}
+    {% case collection.handle %}
+      {% when 'pure-matcha' %}{% assign tone = 'matcha' %}
+      {% when 'flavoured-matcha' %}{% assign tone = 'pink' %}
+      {% when 'culinary-matcha' %}{% assign tone = 'lavender' %}
+      {% when 'accessories' %}{% assign tone = 'butter' %}
+      {% when 'matcha-kits' %}{% assign tone = 'peach' %}
+    {% endcase %}
+    <div class="kr kr-split" style="--tone:var(--kora-{{ tone }})">
+      <div class="kr-stack">
+        <a href="{{ routes.root_url }}">Home ↗</a>
+        <h1>{{ collection.title | escape }}</h1>
+        {{ collection.description }}
+        <span>{{ collection.all_products_count }} {{ collection.all_products_count | pluralize: 'product', 'products' }}</span>
+      </div>
+      {% assign photo = collection.image | default: collection.products.first.featured_image %}
+      {% if photo %}{{ photo | image_url: width: 1050 | image_tag: class: 'kr-wide', fetchpriority: 'high' }}
+      {% else %}<img class="kr-wide" src="{{ 'kora-scene-0.jpg' | asset_url }}" alt="Preparing a bowl of tea" width="1536" height="1024">{% endif %}
+    </div>
+  {% when 'product' %}
+    <section class="kr kr-split">
+      <div class="kr-stack">
+        <span class="kr-tag">{{ product.type | escape }}</span>
+        <h2>{{ section.settings.heading | escape }}</h2>
+        <div class="kr-row">{% render 'kora-heart', item: product %}<a href="{{ routes.root_url }}#build-ritual">Build your ritual ↗</a></div>
+        {% if product.type contains 'Matcha' %}
+          <div class="kr-row">
+            {% for blend in collections['flavoured-matcha'].products %}
+              {% unless blend.id == product.id %}<a href="{{ blend.url }}">{{ blend.title | escape }}</a>{% endunless %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      <div>
+        {% assign fields = 'tasting_notes,ingredients,allergens,preparation,storage,specifications,size' | split: ',' %}
+        {% for field in fields %}
+          {% assign value = product.metafields.custom[field] %}
+          {% if value != blank %}
+            <details><summary>{{ field | replace: '_', ' ' | capitalize }}</summary>{{ value | metafield_tag }}</details>
+          {% endif %}
+        {% endfor %}
+        <details><summary>Delivery and returns</summary>
+          <p>Check delivery options at checkout. <a href="{{ routes.root_url }}#faq">Delivery and returns FAQs</a></p>
+        </details>
+        <details><summary>Complete your ritual</summary>
+          {% for extra in collections.accessories.products limit: 4 %}
+            {% unless extra.id == product.id %}<p><a href="{{ extra.url }}">{{ extra.title | escape }} · {{ extra.price | money }}</a></p>{% endunless %}
+          {% endfor %}
+        </details>
+      </div>
+    </section>
+  {% when 'article' %}
+    {% assign recipe = article.metafields.custom %}
+    {% if recipe.ingredients != blank or recipe.steps != blank %}
+      <div class="kr kr-stack">
+        <span>{{ recipe.prep_time.value | escape }} {% if recipe.servings %}· Serves {{ recipe.servings.value }}{% endif %}</span>
+        <div class="kr-split">
+          <div><h2>Ingredients</h2>{{ recipe.ingredients | metafield_tag }}</div>
+          <div><h2>Method</h2>{{ recipe.steps | metafield_tag }}</div>
+        </div>
+        {% for related in recipe.products.value %}<a href="{{ related.url }}">Shop {{ related.title | escape }} ↗</a>{% endfor %}
+      </div>
+    {% endif %}
+    <div class="kr kr-stack"><h2>More from the journal</h2>
+      {% for post in blog.articles limit: 4 %}{% unless post.id == article.id %}<a href="{{ post.url }}">{{ post.title | escape }}</a>{% endunless %}{% endfor %}
+    </div>
+  {% when 'blog' %}
+    <div class="kr kr-stack">
+      {% if blog.articles.first %}
+        {% assign lead = blog.articles.first %}
+        <div class="kr-split">
+          {% if lead.image %}{{ lead.image | image_url: width: 1000 | image_tag: class: 'kr-wide' }}{% endif %}
+          <div class="kr-stack"><span class="kr-tag">Featured</span><h2>{{ lead.title | escape }}</h2><a class="kr-btn" href="{{ lead.url }}">Read the story ↗</a></div>
+        </div>
+      {% endif %}
+      <div class="kr-row"><a href="{{ blog.url }}">All</a>{% for tag in blog.all_tags %}{{ tag | link_to_tag: tag }}{% endfor %}</div>
+    </div>
+  {% when 'search' %}
+    <nav class="kr kr-row" aria-label="Popular collections">
+      <strong>Explore</strong>
+      {% for group in collections limit: 8 %}<a href="{{ group.url }}">{{ group.title | escape }}</a>{% endfor %}
+    </nav>
+{% endcase %}
+{% schema %}
+{"name":"KŌRA page details","settings":[{"type":"text","id":"heading","label":"Product heading","default":"A closer look."}]}
+{% endschema %}

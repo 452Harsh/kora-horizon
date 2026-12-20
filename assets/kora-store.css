@@ -88,3 +88,20 @@
 @media(prefers-reduced-motion:reduce){.kr-marquee{overflow:auto}.kr-marquee button{display:none}}
 @keyframes kr-roll{to{transform:translateX(-100%)}}
 @keyframes kr-rise{from{opacity:.35;transform:translateY(30px);clip-path:inset(12% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+.kr-mega{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.4fr;padding:30px 0;gap:32px}
+.kr-mega a:not(.kr-btn){text-decoration:none}
+.kr-mega a:hover,.menu-list__link:hover{text-decoration:underline;text-underline-offset:5px}
+.kr-mega img{max-height:215px;margin-bottom:10px}
+.kr-stack[data-step]:not(:has(button,[data-summary]))::after{content:'No eligible options are available right now.'}
+.kr-stack[data-step]{width:100%}
+.kr-stack[data-step] button[aria-pressed=true]{background:var(--kora-forest);color:white}
+.kr .kr-heart{padding:8px;font-size:24px}
+.kora-best-photo{position:relative}
+.kora-best-photo .kr-hover{position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.kora-best-link:is(:hover,:focus-visible) .kr-hover{opacity:1}
+.kora-best-link small{display:block;font-weight:500;margin:5px 0}
+.kr-crumb{display:flex;flex-wrap:wrap;gap:12px;padding:18px var(--kora-gutter);font-size:.85rem}
+.kr-crumb a{color:inherit}
+.kr-links{display:flex;flex-wrap:wrap;gap:16px 30px;padding:24px var(--kora-gutter);background:var(--kora-forest)}
+.kr-links a{color:var(--kora-cream)}
+@media(max-width:480px){header-actions .kr-heart{min-width:30px;padding:0;font-size:22px}}
