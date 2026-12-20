@@ -7,6 +7,16 @@
 
 {% liquid
   assign block_settings = block.settings
+  assign drawer_links = block_settings.menu.links
+  assign shop_link = drawer_links | where: 'title', 'Shop' | first
+  assign catalog_link = drawer_links | where: 'title', 'Catalog' | first
+  assign home_link = drawer_links | where: 'url', routes.root_url | first
+  if home_link and home_link.links == blank
+    assign drawer_links = drawer_links | reject: 'handle', home_link.handle
+  endif
+  if catalog_link and catalog_link.links == blank and shop_link.url == catalog_link.url
+    assign drawer_links = drawer_links | reject: 'handle', catalog_link.handle
+  endif
   assign effective_submenu_color = block_settings.background_color | default: settings.page_background_color
 %}
 
@@ -20,6 +30,7 @@
     >
       {% render 'header-drawer',
         linklist: block_settings.menu,
+        drawer_links: drawer_links,
         data_header_drawer_type: 'mobile-drawer',
         block: block,
         section: section
@@ -44,7 +55,7 @@
             class="menu-list__list list-unstyled"
             role="list"
           >
-            {% for link in block_settings.menu.links %}
+            {% for link in drawer_links %}
               <li>
                 <a
                   href="{{ link.url }}"
@@ -92,8 +103,7 @@
     %}
 
     {% capture children %}
-      {% render 'kora-links', menu: block_settings.menu %}
-      {% for link in block_settings.menu.links %}
+      {% for link in drawer_links %}
         <li
           class="menu-list__list-item"
           on:blur="/deactivate"
@@ -174,6 +184,7 @@
           {%- endif -%}
         </li>
       {% endfor %}
+      {% render 'kora-links', menu: block_settings.menu %}
       <li
         class="menu-list__list-item"
         slot="more"

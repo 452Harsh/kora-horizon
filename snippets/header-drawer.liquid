@@ -1,6 +1,7 @@
 {%- doc -%}
   Renders a header drawer menu triggered by the top details element.
 
+  @param {object} drawer_links - Top-level links shared with desktop
   @param {object} linklist - The linklist to render
   @param {string} [class] - Additional classes to add to the drawer
   @param {string} [data_header_drawer_type] - The type of header drawer to render
@@ -8,7 +9,7 @@
   @param {object} [section] - The section that can be used to provide settings
 
   @example
-  {% render 'header-drawer', linklist: section.settings.menu, class: 'header-drawer--mobile' %}
+  {% render 'header-drawer', linklist: section.settings.menu, drawer_links: section.settings.menu.links, class: 'header-drawer--mobile' %}
 {%- enddoc -%}
 
 {% render 'summary-icon-styles' %}
@@ -106,11 +107,10 @@
           {%- comment -%}
             Handle menus with fewer than 3 levels of links
           {%- endcomment -%}
-          {% render 'kora-links', menu: linklist, mobile: true %}
           {% if linklist.levels < 3 %}
             {% assign first_accordion_open = false %}
             {% assign animation_index = 0 %}
-            {%- for link in linklist.links -%}
+            {%- for link in drawer_links -%}
               {% assign animation_index = animation_index | plus: 1 %}
               <li
                 style="--menu-drawer-animation-index: {{ animation_index }};"
@@ -263,7 +263,7 @@
               Handle menus with 3 levels of links
             {%- endcomment -%}
             {% assign animation_index = 0 %}
-            {%- for link in linklist.links -%}
+            {%- for link in drawer_links -%}
               {% assign animation_index = animation_index | plus: 1 %}
               <li
                 class="menu-drawer__list-item"
@@ -588,6 +588,7 @@
               </li>
             {%- endfor -%}
           {% endif %}
+          {% render 'kora-links', menu: linklist, mobile: true %}
         </ul>
       </nav>
       <div

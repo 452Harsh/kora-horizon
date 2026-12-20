@@ -30,7 +30,7 @@
       <div class="kr-stack">
         <div class="kr-tag">{{ tea.type | escape }}</div>
         <h3><a href="{{ tea.url }}">{{ tea.title | escape }}</a></h3>
-        <p>{{ tea.description | strip_html | truncatewords: 34 | escape }}</p>
+        <p>{{ tea.description | replace: '</p>', ' ' | replace: '<br>', ' ' | strip_html | truncatewords: 34 | escape }}</p>
         <p><b>Tasting notes</b> · {{ tea.metafields.custom.tasting_notes.value | default: notes[i] | escape }}</p>
         <p><b>Sweetness</b> · {{ tea.metafields.custom.sweetness.value | default: sweetness[i] | escape }}</p>
         <p><b>Try it</b> · {{ tea.metafields.custom.preparation.value | default: preparation[i] | escape }}</p>

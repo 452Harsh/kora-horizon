@@ -20,7 +20,7 @@
     {% assign journal = section.settings.blog | default: blogs.recipes %}
     <section class="kr kr-stack" id="recipes">
       <h2>{{ heading | escape }}</h2>
-      {% if journal.articles_count > 0 %}
+      {% if journal.articles != blank %}
         <div class="kr-grid">
           {% for entry in journal.articles limit: 3 %}
             <a href="{{ entry.url }}" class="kr-stack">

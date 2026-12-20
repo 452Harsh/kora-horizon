@@ -32,7 +32,7 @@
         {% if match.available %}
           <div data-profile="{{ profile }}" data-price="{{ match.price }}" hidden class="kr-stack">
             <a href="{{ match.url }}">{{ match.title | escape }} · {{ match.price | money }} ↗</a>
-            <p>{{ match.description | strip_html | truncatewords: 25 | escape }}</p>
+            <p>{{ match.description | replace: '</p>', ' ' | replace: '<br>', ' ' | strip_html | truncatewords: 25 | escape }}</p>
             {% render 'kora-buy', item: match %}
           </div>
         {% endif %}

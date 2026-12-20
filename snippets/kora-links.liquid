@@ -8,8 +8,8 @@
   {% assign key = label | downcase %}
   {% unless titles contains key %}
     <li class="{% if mobile %}menu-drawer__list-item--flat{% else %}menu-list__list-item{% endif %}">
-      <a href="{{ routes.root_url }}#{{ label | handleize }}" class="{% if mobile %}menu-drawer__menu-item{% else %}menu-list__link{% endif %}">
-        <span class="menu-list__link-title">{{ label }}</span>
+      <a href="{{ routes.root_url }}#{{ label | handleize }}" class="{% if mobile %}menu-drawer__menu-item menu-drawer__menu-item--mainlist{% else %}menu-list__link{% endif %}">
+        <span class="{% if mobile %}menu-drawer__menu-item-text wrap-text{% else %}menu-list__link-title{% endif %}">{{ label }}</span>
       </a>
     </li>
   {% endunless %}

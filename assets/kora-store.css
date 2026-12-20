@@ -28,7 +28,8 @@
 .kr :focus-visible,.kr-heart:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .kr details{width:100%;border-top:1px solid #203c2b44;padding:18px 0}
 .kr summary{cursor:pointer;font-weight:650;list-style:none}
-.kr summary:after{float:right;content:'+'}
+.kr details summary{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
+.kr summary:after{margin-inline-start:auto;font-size:1.35em;line-height:1;content:'+'}
 .kr details[open] summary:after{content:'−'}
 .kr details p{padding-top:12px}
 .kr-dark{background:var(--kora-forest);color:var(--kora-cream)}
@@ -67,7 +68,7 @@
 .kr-news small{display:block;margin-top:12px}
 .kr a:not(.kr-btn){color:inherit;text-decoration:underline;text-underline-offset:4px}
 .kr-swatch{display:inline-block;width:15px;height:15px;background:var(--chip);border-radius:100%;margin-right:7px;vertical-align:middle;border:1px solid #203c2b50}
-.header-logo{font:700 clamp(22px,2.6vw,44px)/1 var(--font-heading--family);letter-spacing:-.06em}
+#header-component .header-logo [data-testid="header-logo"]{font:800 clamp(22px,2.6vw,44px)/1 var(--font-heading--family);letter-spacing:-.06em}
 @media(max-width:760px){
  .kr-split,.kr-story{grid-template-columns:1fr}
  .kr-story>div:first-child{position:static}
@@ -82,12 +83,12 @@
  .kr-marquee:is(:hover,[data-paused]) span{animation-play-state:paused}
  .kr{transition:background-color .5s}
  @supports(animation-timeline:view()){
-  .kr-story img,.kr-word,.kr-banner h2{animation:kr-rise linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
+  .kr-story img,.kr-banner h2{animation:kr-rise linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
  }
 }
 @media(prefers-reduced-motion:reduce){.kr-marquee{overflow:auto}.kr-marquee button{display:none}}
 @keyframes kr-roll{to{transform:translateX(-100%)}}
-@keyframes kr-rise{from{opacity:.35;transform:translateY(30px);clip-path:inset(12% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes kr-rise{from{opacity:.85;transform:translateY(12px)}to{opacity:1;transform:none;clip-path:inset(0)}}
 .kr-mega{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.4fr;padding:30px 0;gap:32px}
 .kr-mega a:not(.kr-btn){text-decoration:none}
 .kr-mega a:hover,.menu-list__link:hover{text-decoration:underline;text-underline-offset:5px}
@@ -113,7 +114,21 @@ local-products .kr-description{display:none}
 #kr-preview img{max-height:43svh;object-fit:contain}
 #kr-preview a{width:100%}
 @media(max-width:480px){.kr-preview,.kr-badge{font-size:11px;padding:9px 7px;left:4px;top:12px}}
-.kr-word{font-size:29vw}
+.kr-word{font-size:29vw;padding-block:4vw 2vw}
+footer:has(.kr-word){background:var(--kora-forest)}
+.kora-best header a,.kora-shop header a{flex:none;white-space:nowrap}
+.kr-collection{padding-block:clamp(28px,3vw,60px)}
+.kr-collection .kr-wide{aspect-ratio:2.1}
+.kr[aria-label="Popular collections"]{padding-block:20px;gap:12px}
+.kr[aria-label="Popular collections"] a{padding:8px 14px;border:1px solid #203c2b55;border-radius:30px;text-decoration:none}
+.kr[aria-label="Popular collections"] a:hover{background:var(--kora-forest);color:var(--kora-cream)}
+#kr-preview [data-saved-card]>a{display:grid;gap:16px;font:700 1.3rem/1.2 var(--font-heading--family);text-decoration:none}
+#kr-preview [data-saved-card] img{width:auto;max-width:100%;margin:auto}
+@media(max-width:760px){
+ .kr-collection{gap:20px}
+ .kr-collection .kr-wide{aspect-ratio:2.4}
+ .kr-links{gap:14px 22px}
+}
 .kr .kr-stack{max-width:100%}
 .kr .kr-pick{grid-template-columns:clamp(32px,7vw,56px) minmax(0,1fr) auto}
 .kr .kr-pick img{max-width:100%}
@@ -135,3 +150,8 @@ local-products .kr-description{display:none}
  .kr-word:before,.kr-word:after{animation:kr-leaf 5s ease-in-out infinite alternate}
  @keyframes kr-leaf{to{transform:translate(4px,8px) rotate(8deg)}}
 }
+.kr.kr-small{background:transparent;gap:14px}
+.kr-small .kr-row:has(img){display:grid;grid-template-columns:70px 1fr;gap:6px 14px;width:100%}
+.kr-small .kr-row img{width:70px;grid-row:span 2}
+.kr-small .kr-row button.kr-btn{justify-self:start;min-height:40px;font-size:14px;padding:8px 14px}
+.kr-small .kr-row:last-child{gap:20px}

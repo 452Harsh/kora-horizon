@@ -1,5 +1,5 @@
 {% assign featured = section.settings.collection | default: collections['bestsellers'] %}
-{% if featured.products_count > 0 %}
+{% if featured.products != blank %}
   {% render 'add-to-cart-button-styles' %}
   {% render 'fly-to-cart-styles' %}
   <section class="kora-best" aria-labelledby="best-{{ section.id }}">

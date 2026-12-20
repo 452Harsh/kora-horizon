@@ -4,7 +4,7 @@
       {% if product.featured_image %}{{ product.featured_image | image_url: width: 480 | image_tag: loading: 'lazy' }}{% endif %}
       {{ product.title | escape }} · {{ product.price | money }}
     </a>
-    <p class="kr-description">{{ product.description | strip_html | truncatewords: 45 | escape }}</p>
+    <p class="kr-description">{{ product.description | replace: '</p>', ' ' | replace: '<br>', ' ' | strip_html | truncatewords: 45 | escape }}</p>
     <div class="kr-row">
       {% render 'kora-heart', item: product %}
       {% render 'kora-buy', item: product %}

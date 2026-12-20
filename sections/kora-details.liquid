@@ -8,14 +8,14 @@
       {% when 'accessories' %}{% assign tone = 'butter' %}
       {% when 'matcha-kits' %}{% assign tone = 'peach' %}
     {% endcase %}
-    <div class="kr kr-split" style="--tone:var(--kora-{{ tone }})">
+    <div class="kr kr-split kr-collection" style="--tone:var(--kora-{{ tone }})">
       <div class="kr-stack">
         <a href="{{ routes.root_url }}">Home ↗</a>
-        <h1>{{ collection.title | escape }}</h1>
+        <h1>{% if collection.handle == 'all' %}Shop all{% else %}{{ collection.title | escape }}{% endif %}</h1>
         {{ collection.description }}
         <span>{{ collection.all_products_count }} {{ collection.all_products_count | pluralize: 'product', 'products' }}</span>
       </div>
-      {% assign photo = collection.image | default: collection.products.first.featured_image %}
+      {% assign photo = collection.image %}
       {% if photo %}{{ photo | image_url: width: 1050 | image_tag: class: 'kr-wide', fetchpriority: 'high' }}
       {% else %}<img class="kr-wide" src="{{ 'kora-scene-0.jpg' | asset_url }}" alt="Preparing a bowl of tea" width="1536" height="1024">{% endif %}
     </div>
@@ -81,7 +81,11 @@
   {% when 'search' %}
     <nav class="kr kr-row" aria-label="Popular collections">
       <strong>Explore</strong>
-      {% for group in collections limit: 8 %}<a href="{{ group.url }}">{{ group.title | escape }}</a>{% endfor %}
+      {% for group in collections limit: 8 %}
+        {% unless group.handle == 'frontpage' or group.products_count == 0 %}
+          <a href="{{ group.url }}">{{ group.title | escape }}</a>
+        {% endunless %}
+      {% endfor %}
     </nav>
 {% endcase %}
 {% schema %}
